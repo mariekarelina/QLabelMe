@@ -18,6 +18,7 @@
 
 #include <QApplication>
 #include <QNetworkProxy>
+#include <QIcon>
 
 #include <csignal>
 #include <unistd.h>
@@ -177,6 +178,23 @@ int main(int argc, char *argv[])
         appl.setApplicationName(APPLICATION_NAME);
         //appl.setApplicationDisplayName(APPLICATION_NAME);
         appl.setApplicationVersion(VERSION_PROJECT);
+
+        // Загружаем подготовленные варианты для каждого размера
+        QIcon applicationIcon;
+        const int iconSizes[] = {
+            16, 20, 24, 32, 40, 48, 64, 96, 128, 256, 512, 1024
+        };
+
+        for (const int size : iconSizes)
+        {
+            applicationIcon.addFile(
+                QStringLiteral(":/images/resources/icons/qlabelme-%1.png")
+                    .arg(size),
+                QSize(size, size));
+        }
+
+        // Устанавливаем общую иконку до создания окон
+        appl.setWindowIcon(applicationIcon);
 
         // Устанавливаем текущую директорию. Эта конструкция работает только
         // когда создан экземпляр QCoreApplication.

@@ -35,6 +35,18 @@
         <file>resources/redo.svg</file>
         <file>resources/polyline.svg</file>
         <file>resources/no_annotation.svg</file>
+        <file>resources/icons/qlabelme-16.png</file>
+        <file>resources/icons/qlabelme-20.png</file>
+        <file>resources/icons/qlabelme-24.png</file>
+        <file>resources/icons/qlabelme-32.png</file>
+        <file>resources/icons/qlabelme-40.png</file>
+        <file>resources/icons/qlabelme-48.png</file>
+        <file>resources/icons/qlabelme-64.png</file>
+        <file>resources/icons/qlabelme-96.png</file>
+        <file>resources/icons/qlabelme-128.png</file>
+        <file>resources/icons/qlabelme-256.png</file>
+        <file>resources/icons/qlabelme-512.png</file>
+        <file>resources/icons/qlabelme-1024.png</file>
     </qresource>
     <qresource prefix="/">
         <file>widgets/user_guide.md</file>

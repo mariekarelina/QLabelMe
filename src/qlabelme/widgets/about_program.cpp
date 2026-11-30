@@ -21,7 +21,9 @@ AboutProgram::AboutProgram(QWidget* parent)
     ui->tabWidget->setCurrentIndex(0);
 
     setWindowTitle(u8"О программе QLabelMe");
-    setWindowIcon(QIcon(":/images/resources/qlabelme.png"));
+    //setWindowIcon(QIcon(":/images/resources/qlabelme.png"));
+    // Используем общую иконку приложения
+    setWindowIcon(QGuiApplication::windowIcon());
     setAttribute(Qt::WA_DeleteOnClose);
 
     loadGeometry();
