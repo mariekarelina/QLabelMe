@@ -2,6 +2,9 @@
 #include "main_window.h"
 
 #include <QGraphicsLineItem>
+#include <QPainter>
+#include <QCursor>
+#include <QEvent>
 
 class GraphicsView::SegmentPreviewItem : public QObject, public QGraphicsLineItem
 {
@@ -116,4 +119,78 @@ void GraphicsView::setSegmentPreview(QGraphicsItem* shape,
 void GraphicsView::clearSegmentPreview()
 {
     delete _segmentPreview.data();
+}
+
+void GraphicsView::setDrawingCrosshair(bool enabled,
+                                      const QRectF& imageRect,
+                                      const QColor& color)
+{
+    if (_drawingCrosshairEnabled == enabled
+        && _drawingCrosshairImageRect == imageRect
+        && _drawingCrosshairColor == color)
+    {
+        return;
+    }
+
+    _drawingCrosshairEnabled = enabled;
+    _drawingCrosshairImageRect = imageRect;
+    _drawingCrosshairColor = color;
+
+    viewport()->update();
+}
+
+bool GraphicsView::viewportEvent(QEvent* event)
+{
+    if (_drawingCrosshairEnabled)
+    {
+        switch (event->type())
+        {
+            case QEvent::MouseMove:
+            case QEvent::Enter:
+            case QEvent::Leave:
+                viewport()->update();
+                break;
+
+            default:
+                break;
+        }
+    }
+    return QGraphicsView::viewportEvent(event);
+}
+
+void GraphicsView::drawForeground(QPainter* painter, const QRectF& rect)
+{
+    QGraphicsView::drawForeground(painter, rect);
+
+    if (!_drawingCrosshairEnabled || !viewport()->underMouse())
+        return;
+
+    const QPoint viewPos = viewport()->mapFromGlobal(QCursor::pos());
+    if (!viewport()->rect().contains(viewPos))
+        return;
+
+    const QPointF scenePos = mapToScene(viewPos);
+
+    // За пределами изображения прицел не показываем
+    if (!_drawingCrosshairImageRect.contains(scenePos))
+        return;
+
+    painter->save();
+    painter->setClipRect(_drawingCrosshairImageRect, Qt::IntersectClip);
+    painter->setRenderHint(QPainter::Antialiasing, false);
+
+    QPen pen(_drawingCrosshairColor);
+    pen.setWidthF(1.0);
+    pen.setCosmetic(true);
+    painter->setPen(pen);
+
+    const QRectF visibleRect = rect.intersected(_drawingCrosshairImageRect);
+
+    painter->drawLine(QPointF(visibleRect.left(), scenePos.y()),
+                      QPointF(visibleRect.right(), scenePos.y()));
+
+    painter->drawLine(QPointF(scenePos.x(), visibleRect.top()),
+                      QPointF(scenePos.x(), visibleRect.bottom()));
+
+    painter->restore();
 }

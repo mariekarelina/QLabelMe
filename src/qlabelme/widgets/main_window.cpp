@@ -10824,6 +10824,27 @@ void MainWindow::updateModeLabel()
     if (!_drawingLine && !_drawingPolyline && ui && ui->graphView)
         ui->graphView->clearSegmentPreview();
 
+    if (ui && ui->graphView)
+    {
+        const Document::Ptr doc = currentDocument();
+
+        const bool showCrosshair = _drawingRectangle
+            && !_zoomRectActive
+            && !_isDraggingImage
+            && doc
+            && doc->scene
+            && doc->videoRect;
+
+        QRectF imageRect;
+        if (showCrosshair)
+            imageRect = doc->videoRect->sceneBoundingRect();
+
+        // Цвет прицела соответствует цвету прямоугольника
+        ui->graphView->setDrawingCrosshair(showCrosshair,
+                                          imageRect,
+                                          _vstyle.rectangleLineColor);
+    }
+
     if (!_modeLabel) return;
 
     if (_drawingRuler || _isDrawingRuler)
