@@ -2149,7 +2149,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
             }
 
             QMouseEvent* me = static_cast<QMouseEvent*>(event);
-            if (_drawingRectangle || _drawingCircle)
+            if (_drawingRectangle || _drawingCircle || _drawingPoint)
                 break;
 
             const QPointF sp = ui->graphView->mapToScene(me->pos());
@@ -10828,7 +10828,12 @@ void MainWindow::updateModeLabel()
     {
         const Document::Ptr doc = currentDocument();
 
-        const bool showCrosshair = _drawingRectangle
+        // Прицел доступен для прямоугольника, круга, точки и линейки
+        const bool showCrosshair = (_drawingRectangle
+                                    || _drawingCircle
+                                    || _drawingPoint
+                                    || _drawingRuler
+                                    || _isDrawingRuler)
             && !_zoomRectActive
             && !_isDraggingImage
             && doc
@@ -10839,12 +10844,20 @@ void MainWindow::updateModeLabel()
         if (showCrosshair)
             imageRect = doc->videoRect->sceneBoundingRect();
 
-        // Цвет прицела соответствует цвету прямоугольника
+        // Используем цвет активного инструмента
+        QColor crosshairColor = _vstyle.rectangleLineColor;
+
+        if (_drawingCircle)
+            crosshairColor = _vstyle.circleLineColor;
+        else if (_drawingPoint)
+            crosshairColor = _vstyle.pointColor;
+        else if (_drawingRuler || _isDrawingRuler)
+            crosshairColor = _vstyle.rulerColor;
+
         ui->graphView->setDrawingCrosshair(showCrosshair,
                                           imageRect,
-                                          _vstyle.rectangleLineColor);
+                                          crosshairColor);
     }
-
     if (!_modeLabel) return;
 
     if (_drawingRuler || _isDrawingRuler)
