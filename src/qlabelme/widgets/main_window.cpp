@@ -3560,14 +3560,49 @@ void MainWindow::on_actOpen_triggered(bool)
         ? QStandardPaths::writableLocation(QStandardPaths::HomeLocation)
         : _lastUsedFolder;
 
-    // Сначала выбираем новую папку, не затрагивая текущие документы
-    const QString folderPath = QFileDialog::getExistingDirectory(
-        this,
-        u8"Выберите рабочую папку с изображениями",
-        initialDir,
-        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks
-    );
+    QFileDialog dialog(this);
+    dialog.setOptions(
+        QFileDialog::DontUseNativeDialog
+        | QFileDialog::ShowDirsOnly
+        | QFileDialog::DontResolveSymlinks);
 
+    dialog.setWindowTitle(u8"Выберите рабочую папку с изображениями");
+    dialog.setFileMode(QFileDialog::Directory);
+    dialog.setAcceptMode(QFileDialog::AcceptOpen);
+    QDir parentDirectory(initialDir);
+    parentDirectory.cdUp();
+    dialog.setDirectory(parentDirectory.absolutePath());
+
+    QString savedGeometry;
+    config::base().getValue(
+        "windows.open_folder.geometry_qt",
+        savedGeometry,
+        false);
+
+    if (!savedGeometry.isEmpty())
+    {
+        dialog.restoreGeometry(
+            QByteArray::fromBase64(savedGeometry.toLatin1()));
+    }
+
+    const int result = dialog.exec();
+
+    const QString geometry = QString::fromLatin1(
+        dialog.saveGeometry().toBase64());
+
+    config::base().setValue(
+        "windows.open_folder.geometry_qt",
+        geometry);
+    config::base().saveFile();
+
+    if (result != QDialog::Accepted)
+        return;
+
+    const QStringList selectedFolders = dialog.selectedFiles();
+    if (selectedFolders.isEmpty())
+        return;
+
+    const QString folderPath = selectedFolders.first();
     if (folderPath.isEmpty())
         return;
 
@@ -4474,7 +4509,7 @@ void MainWindow::on_actSettingsApp_triggered()
     settings.setValues(init);
 
     connect(&settings, &Settings::settingsApplied, this,
-            [this, &visualStyleBackup, &wasApplied](const Settings::Values& v)
+            [this, &settings, &visualStyleBackup, &wasApplied](const Settings::Values& v)
     {
         wasApplied = true;
         // 1) Обновляем визуальные настройки из v
@@ -4589,9 +4624,75 @@ void MainWindow::on_actSettingsApp_triggered()
         config::base().setValue("autosave.enabled", v.autoSaveEnabled);
         config::base().setValue("autosave.interval_sec", v.autoSaveIntervalSec);
 
+        QString previousLanguage = QStringLiteral("ru");
+        config::base().getValue("ui.language", previousLanguage);
+
+        const bool languageChanged =
+            previousLanguage != v.interfaceLanguage;
+
         config::base().setValue("ui.language", v.interfaceLanguage);
 
-        config::base().saveFile();
+        const bool settingsSaved = config::base().saveFile();
+        // Уведомляем о смене только после успешного сохранения нового языка
+        if (settingsSaved && languageChanged)
+        {
+            // Переводим только уведомление на выбранный язык
+            QTranslator notificationTranslator;
+
+            bool translationLoaded = false;
+            if (v.interfaceLanguage != QStringLiteral("ru"))
+            {
+                const QString translationPath =
+                    QCoreApplication::applicationDirPath()
+                    + QStringLiteral("/qlabelme_%1.qm").arg(v.interfaceLanguage);
+
+                translationLoaded = notificationTranslator.load(translationPath);
+            }
+
+            // При отсутствии перевода используем исходный русский текст
+            const std::function<QString(const char*)> translateNotice =
+                [&notificationTranslator, translationLoaded](const char* source) -> QString
+            {
+                if (translationLoaded)
+                {
+                    const QString translated =
+                        notificationTranslator.translate("LanguageChangeNotice", source);
+
+                    if (!translated.isEmpty())
+                        return translated;
+                }
+
+                return QString::fromUtf8(source);
+            };
+            // QT_TRANSLATE_NOOP отмечает исходные строки для lupdate:
+            // они попадут в .ts в контекст LanguageChangeNotice
+            //
+            // translateNotice получает перевод из отдельного QTranslator,
+            // загруженного для выбранного пользователем языка
+
+            const QString title = translateNotice(
+                QT_TRANSLATE_NOOP("LanguageChangeNotice", "Язык интерфейса"));
+
+            const QString message = translateNotice(
+                QT_TRANSLATE_NOOP(
+                    "LanguageChangeNotice",
+                    "Перезапустите QLabelMe, чтобы применить выбранный язык интерфейса."));
+
+            const QString buttonText = translateNotice(
+                QT_TRANSLATE_NOOP("LanguageChangeNotice", "ОК"));
+
+            messageBox(&settings, QMessageBox::Information, message, 0,
+                [title, message, buttonText](QMessageBox* box)
+            {
+                box->setWindowTitle(title);
+                box->setTextFormat(Qt::PlainText);
+                box->setText(message);
+                box->setStandardButtons(QMessageBox::Ok);
+
+                if (QAbstractButton* button = box->button(QMessageBox::Ok))
+                    button->setText(buttonText);
+            });
+        }
         applyAutoSaveSettings();
         visualStyleBackup = _vstyle;
 
@@ -4662,27 +4763,46 @@ void MainWindow::on_actSettingsProj_triggered()
     _projPropsDialog->setProjectClasses(_projectClasses);
     _projPropsDialog->setProjectClassColors(_projectClassColors);
 
-    QVector<int> geom {-1, -1, 520, 360};
-    config::base().getValue("windows.project_settings.geometry", geom);
-    if (geom.size() == 4)
+    QString savedGeometry;
+    config::base().getValue(
+        "windows.project_settings.geometry_qt",
+        savedGeometry,
+        false);
+
+    const bool restored = !savedGeometry.isEmpty()
+        && _projPropsDialog->restoreGeometry(
+            QByteArray::fromBase64(savedGeometry.toLatin1()));
+
+    if (!restored)
     {
-        if (geom[2] < 320) geom[2] = 320;
-        if (geom[3] < 200) geom[3] = 200;
+        QVector<int> geom;
+        config::base().getValue(
+            "windows.project_settings.geometry",
+            geom,
+            false);
 
-        if (geom[0] >= 0 && geom[1] >= 0)
-            _projPropsDialog->move(geom[0], geom[1]);
-
-        _projPropsDialog->resize(geom[2], geom[3]);
+        if (geom.size() == 4)
+        {
+            _projPropsDialog->setGeometry(
+                geom[0],
+                geom[1],
+                qMax(320, geom[2]),
+                qMax(200, geom[3]));
+        }
+        else
+        {
+            _projPropsDialog->resize(520, 360);
+        }
     }
 
     const int rc = _projPropsDialog->exec();
 
-    const QRect r = (_projPropsDialog->isMaximized() || _projPropsDialog->isFullScreen())
-                    ? _projPropsDialog->normalGeometry()
-                    : _projPropsDialog->geometry();
+    const QString geometry = QString::fromLatin1(
+        _projPropsDialog->saveGeometry().toBase64());
 
-    QVector<int> out { r.x(), r.y(), r.width(), r.height() };
-    config::base().setValue("windows.project_settings.geometry", out);
+    config::base().setValue(
+        "windows.project_settings.geometry_qt",
+        geometry);
     config::base().saveFile();
 
     if (rc == QDialog::Accepted)
