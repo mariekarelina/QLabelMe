@@ -96,7 +96,8 @@ import QbsUtl
         name: "translations"
         prefix: "../../translations/"
         files: [
-            "qlabelme_en.ts"
+            "qlabelme_en.ts",
+            "qlabelme_ru.ts"
         ]
     }
 

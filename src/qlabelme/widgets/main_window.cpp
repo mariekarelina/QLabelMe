@@ -4639,15 +4639,13 @@ void MainWindow::on_actSettingsApp_triggered()
             // Переводим только уведомление на выбранный язык
             QTranslator notificationTranslator;
 
-            bool translationLoaded = false;
-            if (v.interfaceLanguage != QStringLiteral("ru"))
-            {
-                const QString translationPath =
-                    QCoreApplication::applicationDirPath()
-                    + QStringLiteral("/qlabelme_%1.qm").arg(v.interfaceLanguage);
+            // Загружаем каталог выбранного языка
+            const QString translationPath =
+                QCoreApplication::applicationDirPath()
+                + QStringLiteral("/qlabelme_%1.qm").arg(v.interfaceLanguage);
 
-                translationLoaded = notificationTranslator.load(translationPath);
-            }
+            const bool translationLoaded =
+                notificationTranslator.load(translationPath);
 
             // При отсутствии перевода используем исходный русский текст
             const std::function<QString(const char*)> translateNotice =

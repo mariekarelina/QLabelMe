@@ -189,37 +189,23 @@ int main(int argc, char *argv[])
 
         const QString translationPath =
             QDir(QCoreApplication::applicationDirPath())
-                .filePath(QStringLiteral("qlabelme_en.qm"));
+                .filePath(QStringLiteral("qlabelme_%1.qm").arg(interfaceLanguage));
 
-        // Диагностика выбора языка и расположения перевода.
         log_info << "Interface language: " << interfaceLanguage;
-        log_info << "Executable path: "
-                 << QCoreApplication::applicationFilePath();
         log_info << "Translation path: " << translationPath;
+        log_info << "Translation exists: " << QFile::exists(translationPath);
 
-        if (interfaceLanguage == QStringLiteral("en"))
+        const bool translationLoaded =
+            applicationTranslator.load(translationPath);
+
+        log_info << "Translation loaded: " << translationLoaded;
+
+        if (translationLoaded)
         {
-            const bool translationExists = QFile::exists(translationPath);
-            log_info << "Translation exists: " << translationExists;
+            const bool translationInstalled =
+                appl.installTranslator(&applicationTranslator);
 
-            const bool translationLoaded =
-                applicationTranslator.load(translationPath);
-
-            log_info << "Translation loaded: " << translationLoaded;
-
-            if (translationLoaded)
-            {
-                const bool translationInstalled =
-                    appl.installTranslator(&applicationTranslator);
-
-                log_info << "Translation installed: "
-                         << translationInstalled;
-
-                // Проверяем конкретную строку окна «О программе».
-                log_info << "Translation test: "
-                         << QCoreApplication::translate(
-                                "AboutProgram", "О программе QLabelMe");
-            }
+            log_info << "Translation installed: " << translationInstalled;
         }
         appl.setApplicationName(APPLICATION_NAME);
         //appl.setApplicationDisplayName(APPLICATION_NAME);

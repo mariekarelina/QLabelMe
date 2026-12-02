@@ -78,16 +78,6 @@
         </layout>
        </item>
        <item>
-        <widget class="QLabel" name="labelLanguageHint">
-         <property name="text">
-          <string>Изменение языка вступит в силу после перезапуска программы.</string>
-         </property>
-         <property name="wordWrap">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item>
         <layout class="QHBoxLayout" name="horizontalLayout">
          <item>
           <widget class="QLabel" name="labelFontTitle">
