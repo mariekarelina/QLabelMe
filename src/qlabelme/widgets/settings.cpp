@@ -21,6 +21,9 @@ Settings::Settings(QWidget* parent)
 {
     ui->setupUi(this);
 
+    ui->comboLanguage->setItemData(0, QStringLiteral("ru"));
+    ui->comboLanguage->setItemData(1, QStringLiteral("en"));
+
     // Автосохранение
     ui->comboAutoSaveInterval->addItem(u8"5 секунд", 5);
     ui->comboAutoSaveInterval->addItem(u8"10 секунд", 10);
@@ -168,6 +171,12 @@ void Settings::saveGeometry() const
 
 void Settings::applyModelToUi()
 {
+    const int languageIndex =
+        ui->comboLanguage->findData(_values.interfaceLanguage);
+
+    ui->comboLanguage->setCurrentIndex(
+        languageIndex >= 0 ? languageIndex : 0);
+
     ui->spinLineWidth->setValue(_values.lineWidth);
     ui->spinHandleSize->setValue(_values.handleSize);
     ui->spinNumberSize->setValue(_values.numberFontPt);
@@ -281,6 +290,9 @@ void Settings::applyModelToUi()
 
 void Settings::applyUiToModel()
 {
+    _values.interfaceLanguage =
+        ui->comboLanguage->currentData().toString();
+
     _values.lineWidth = ui->spinLineWidth->value();
     _values.handleSize = ui->spinHandleSize->value();
     _values.numberFontPt = ui->spinNumberSize->value();

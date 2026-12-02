@@ -16,8 +16,9 @@
 // #include "pproto/transport/tcp.h"
 // #include "pproto/transport/udp.h"
 
-#include <QApplication>
 #include <QNetworkProxy>
+#include <QApplication>
+#include <QTranslator>
 #include <QIcon>
 
 #include <csignal>
@@ -172,9 +173,54 @@ int main(int argc, char *argv[])
         //     stopProgram();
         //     return 1;
         // }
-
         QApplication appl {argc, argv};
 
+        QString interfaceLanguage = QStringLiteral("ru");
+
+        if (!config::base().getValue("ui.language", interfaceLanguage)
+            || (interfaceLanguage != QStringLiteral("ru")
+                && interfaceLanguage != QStringLiteral("en")))
+        {
+            interfaceLanguage = QStringLiteral("ru");
+            config::base().setValue("ui.language", interfaceLanguage);
+        }
+
+        QTranslator applicationTranslator;
+
+        const QString translationPath =
+            QDir(QCoreApplication::applicationDirPath())
+                .filePath(QStringLiteral("qlabelme_en.qm"));
+
+        // Диагностика выбора языка и расположения перевода.
+        log_info << "Interface language: " << interfaceLanguage;
+        log_info << "Executable path: "
+                 << QCoreApplication::applicationFilePath();
+        log_info << "Translation path: " << translationPath;
+
+        if (interfaceLanguage == QStringLiteral("en"))
+        {
+            const bool translationExists = QFile::exists(translationPath);
+            log_info << "Translation exists: " << translationExists;
+
+            const bool translationLoaded =
+                applicationTranslator.load(translationPath);
+
+            log_info << "Translation loaded: " << translationLoaded;
+
+            if (translationLoaded)
+            {
+                const bool translationInstalled =
+                    appl.installTranslator(&applicationTranslator);
+
+                log_info << "Translation installed: "
+                         << translationInstalled;
+
+                // Проверяем конкретную строку окна «О программе».
+                log_info << "Translation test: "
+                         << QCoreApplication::translate(
+                                "AboutProgram", "О программе QLabelMe");
+            }
+        }
         appl.setApplicationName(APPLICATION_NAME);
         //appl.setApplicationDisplayName(APPLICATION_NAME);
         appl.setApplicationVersion(VERSION_PROJECT);

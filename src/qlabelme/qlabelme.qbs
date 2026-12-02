@@ -6,8 +6,9 @@ import QbsUtl
     targetName: "qlabelme"
     condition: true
 
-    type: "application"
+    type: ["application", "qm"]
     destinationDirectory: "./bin"
+    Qt.core.qmDir: project.buildDirectory + "/bin"
 
     Depends { name: "cpp" }
     Depends { name: "PProto" }
@@ -89,6 +90,13 @@ import QbsUtl
         files: [
             "undo_stack.cpp",
             "undo_stack.h",
+        ]
+    }
+    Group {
+        name: "translations"
+        prefix: "../../translations/"
+        files: [
+            "qlabelme_en.ts"
         ]
     }
 

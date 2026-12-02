@@ -37,6 +37,9 @@ public:
 
     struct Values
     {
+        // Код языка интерфейса
+        QString interfaceLanguage = QStringLiteral("ru");
+
         int lineWidth = 2;
         int handleSize = 10;
         int numberFontPt = 12;

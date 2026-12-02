@@ -4432,9 +4432,7 @@ void MainWindow::on_actSettingsApp_triggered()
 
     MainWindow::VisualStyle visualStyleBackup = _vstyle;
     bool wasApplied = false;
-
     Settings settings {this};
-
     settings.loadGeometry();
 
     Settings::Values init;
@@ -4469,6 +4467,9 @@ void MainWindow::on_actSettingsApp_triggered()
     config::base().getValue("ui.keep_menu_visibility", init.keepMenuBarVisibility);
     config::base().getValue("autosave.enabled", init.autoSaveEnabled);
     config::base().getValue("autosave.interval_sec", init.autoSaveIntervalSec);
+
+    if (!config::base().getValue("ui.language", init.interfaceLanguage))
+        init.interfaceLanguage = QStringLiteral("ru");
 
     settings.setValues(init);
 
@@ -4587,6 +4588,8 @@ void MainWindow::on_actSettingsApp_triggered()
 
         config::base().setValue("autosave.enabled", v.autoSaveEnabled);
         config::base().setValue("autosave.interval_sec", v.autoSaveIntervalSec);
+
+        config::base().setValue("ui.language", v.interfaceLanguage);
 
         config::base().saveFile();
         applyAutoSaveSettings();

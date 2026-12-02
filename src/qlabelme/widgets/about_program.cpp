@@ -20,7 +20,8 @@ AboutProgram::AboutProgram(QWidget* parent)
     // При открытии окна всегда показываем первую вкладку
     ui->tabWidget->setCurrentIndex(0);
 
-    setWindowTitle(u8"О программе QLabelMe");
+    //setWindowTitle(u8"О программе QLabelMe");
+    setWindowTitle(tr("О программе QLabelMe"));
     //setWindowIcon(QIcon(":/images/resources/qlabelme.png"));
     // Используем общую иконку приложения
     setWindowIcon(QGuiApplication::windowIcon());
@@ -30,11 +31,20 @@ AboutProgram::AboutProgram(QWidget* parent)
 
     ui->titleLabel->setText(u8"<b>QLabelMe</b>");
 
+    // ui->versionLabel->setText(
+    //     QString(u8"Версия: %1<br>"
+    //             u8"Git revision: %2<br>"
+    //             u8"Qt: %3<br>"
+    //             u8"Лицензия: <a href=\"license\">GNU GPL v3</a>")
+    //         .arg(VERSION_PROJECT)
+    //         .arg(GIT_REVISION)
+    //         .arg(QT_VERSION_STR));
+    // Переводим шаблон, затем подставляем сведения о сборке.
     ui->versionLabel->setText(
-        QString(u8"Версия: %1<br>"
-                u8"Git revision: %2<br>"
-                u8"Qt: %3<br>"
-                u8"Лицензия: <a href=\"license\">GNU GPL v3</a>")
+        tr("Версия: %1<br>"
+           "Git revision: %2<br>"
+           "Qt: %3<br>"
+           "Лицензия: <a href=\"license\">GNU GPL v3</a>")
             .arg(VERSION_PROJECT)
             .arg(GIT_REVISION)
             .arg(QT_VERSION_STR));
@@ -54,28 +64,49 @@ AboutProgram::AboutProgram(QWidget* parent)
     });
 
     ui->descriptionBrowser->setOpenExternalLinks(true);
-    ui->descriptionBrowser->setHtml(
-        u8"<p>QLabelMe - программа для ручной разметки и аннотирования изображений.</p>"
-        u8"<p>Программа позволяет создавать и редактировать графические примитивы, "
-        u8"назначать им классы, сохранять результат в YAML-файлы и восстанавливать "
-        u8"разметку при повторном открытии проекта.</p>"
-        u8"<p>QLabelMe используется для подготовки наборов данных в задачах "
-        u8"компьютерного зрения и машинного обучения.</p>"
-        u8"<p><b>Обратная связь:</b><br>"
-        u8"<a href=\"https://github.com/mariekarelina/QLabelMe/issues\">"
-        u8"https://github.com/mariekarelina/QLabelMe/issues</a></p>");
+    // ui->descriptionBrowser->setHtml(
+    //     u8"<p>QLabelMe - программа для ручной разметки и аннотирования изображений.</p>"
+    //     u8"<p>Программа позволяет создавать и редактировать графические примитивы, "
+    //     u8"назначать им классы, сохранять результат в YAML-файлы и восстанавливать "
+    //     u8"разметку при повторном открытии проекта.</p>"
+    //     u8"<p>QLabelMe используется для подготовки наборов данных в задачах "
+    //     u8"компьютерного зрения и машинного обучения.</p>"
+    //     u8"<p><b>Обратная связь:</b><br>"
+    //     u8"<a href=\"https://github.com/mariekarelina/QLabelMe/issues\">"
+    //     u8"https://github.com/mariekarelina/QLabelMe/issues</a></p>");
+    ui->descriptionBrowser->setOpenExternalLinks(true);
 
+    // HTML-разметка и адрес ссылки сохраняются в переводе.
+    ui->descriptionBrowser->setHtml(tr("qlabelme_о_программе!"));
+    // ui->descriptionBrowser->setHtml(
+    //     tr("<p>QLa  belMe - программа для ручной разметки и аннотирования изображений.</p>"
+    //        "<p>Программа позволяет создавать и редактировать графические примитивы, "
+    //        "назначать им классы, сохранять результат в YAML-файлы и восстанавливать "
+    //        "разметку при повторном открытии проекта.</p>"
+    //        "<p>QLabelMe используется для подготовки наборов данных в задачах "
+    //        "компьютерного зрения и машинного обучения.</p>"
+    //        "<p><b>Обратная связь:</b><br>"
+    //        "<a href=\"https://github.com/mariekarelina/QLabelMe/issues\">"
+    //        "https://github.com/mariekarelina/QLabelMe/issues</a></p>"));
+
+    // ui->authorsBrowser->setHtml(
+    //     u8"<ul>"
+    //     u8"<li>Карелина Мария - автор, разработчик</li>"
+    //     u8"<li>Карелин Павел - консультант по коду и архитектуре программы</li>"
+    //     u8"<li>Назаровский Александр - консультант по функциональной части программы</li>"
+    //     u8"</ul>");
     ui->authorsBrowser->setHtml(
-        u8"<ul>"
-        u8"<li>Карелина Мария - автор, разработчик</li>"
-        u8"<li>Карелин Павел - консультант по коду и архитектуре программы</li>"
-        u8"<li>Назаровский Александр - консультант по функциональной части программы</li>"
-        u8"</ul>");
+        tr("<ul>"
+           "<li>Карелина Мария - автор, разработчик</li>"
+           "<li>Карелин Павел - консультант по коду и архитектуре программы</li>"
+           "<li>Назаровский Александр - консультант по функциональной части программы</li>"
+           "</ul>"));
 
     connect(ui->buttonBox, &QDialogButtonBox::rejected,
         this, &AboutProgram::reject);
 
-    ui->buttonBox->button(QDialogButtonBox::Close)->setText(u8"Закрыть");
+    //ui->buttonBox->button(QDialogButtonBox::Close)->setText(u8"Закрыть");
+    ui->buttonBox->button(QDialogButtonBox::Close)->setText(tr("Закрыть"));
 }
 
 AboutProgram::~AboutProgram()
