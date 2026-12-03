@@ -20,9 +20,7 @@ AboutProgram::AboutProgram(QWidget* parent)
     // При открытии окна всегда показываем первую вкладку
     ui->tabWidget->setCurrentIndex(0);
 
-    //setWindowTitle(u8"О программе QLabelMe");
     setWindowTitle(tr("О программе QLabelMe"));
-    //setWindowIcon(QIcon(":/images/resources/qlabelme.png"));
     // Используем общую иконку приложения
     setWindowIcon(QGuiApplication::windowIcon());
     setAttribute(Qt::WA_DeleteOnClose);
@@ -59,7 +57,7 @@ AboutProgram::AboutProgram(QWidget* parent)
     connect(ui->buttonBox, &QDialogButtonBox::rejected,
         this, &AboutProgram::reject);
 
-    ui->buttonBox->button(QDialogButtonBox::Close)->setText(u8"Закрыть");
+    ui->buttonBox->button(QDialogButtonBox::Close)->setText(tr("Закрыть"));
     //ui->buttonBox->button(QDialogButtonBox::Close)->setText(tr("Закрыть"));
 }
 

@@ -20,7 +20,7 @@
         <translation>Authors</translation>
     </message>
     <message>
-        <location filename="../src/qlabelme/widgets/about_program.cpp" line="24"/>
+        <location filename="../src/qlabelme/widgets/about_program.cpp" line="23"/>
         <source>О программе QLabelMe</source>
         <translation>About QLabelMe</translation>
     </message>
@@ -49,23 +49,24 @@
         <translation type="vanished">&lt;ul&gt;&lt;li&gt;Maria Karelina - author and developer&lt;/li&gt;&lt;li&gt;Pavel Karelin - code and software architecture consultant&lt;/li&gt;&lt;li&gt;Alexander Nazarovsky - application functionality consultant&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
-        <location filename="../src/qlabelme/widgets/about_program.cpp" line="35"/>
+        <location filename="../src/qlabelme/widgets/about_program.cpp" line="33"/>
         <source>version_qlabelme</source>
         <translation>Version: %1&lt;br&gt;Git revision: %2&lt;br&gt;Qt: %3&lt;br&gt;License: &lt;a href=&quot;license&quot;&gt;GNU GPL v3&lt;/a&gt;</translation>
     </message>
     <message>
-        <location filename="../src/qlabelme/widgets/about_program.cpp" line="55"/>
+        <location filename="../src/qlabelme/widgets/about_program.cpp" line="53"/>
         <source>description_qlabelme</source>
         <translation>&lt;p&gt;QLabelMe is an application for manual image labeling and annotation.&lt;/p&gt;&lt;p&gt;The application lets you create and edit geometric shapes, assign classes to them, save annotations to YAML files, and restore them when reopening a project.&lt;/p&gt;&lt;p&gt;QLabelMe is used to prepare datasets for computer vision and machine learning.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Feedback:&lt;/b&gt;&lt;br&gt;&lt;a href=&quot;https://github.com/mariekarelina/QLabelMe/issues&quot;&gt;https://github.com/mariekarelina/QLabelMe/issues&lt;/a&gt;&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/qlabelme/widgets/about_program.cpp" line="57"/>
+        <location filename="../src/qlabelme/widgets/about_program.cpp" line="55"/>
         <source>authors_qlabelme</source>
         <translation>&lt;ul&gt;&lt;li&gt;Maria Karelina - author and developer&lt;/li&gt;&lt;li&gt;Pavel Karelin - code and software architecture consultant&lt;/li&gt;&lt;li&gt;Alexander Nazarovsky - application functionality consultant&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
+        <location filename="../src/qlabelme/widgets/about_program.cpp" line="60"/>
         <source>Закрыть</source>
-        <translation type="vanished">Close</translation>
+        <translation>Close</translation>
     </message>
 </context>
 <context>
@@ -90,8 +91,14 @@
     <name>License</name>
     <message>
         <location filename="../src/qlabelme/widgets/license.ui" line="14"/>
+        <location filename="../src/qlabelme/widgets/license.cpp" line="24"/>
         <source>Лицензия QLabelMe</source>
         <translation>QLabelMe License</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/license.cpp" line="38"/>
+        <source>Не удалось загрузить текст лицензии.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -541,6 +548,21 @@
         <source>Экспорт всей разметки в json</source>
         <translation>Export All Annotations to JSON</translation>
     </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="218"/>
+        <source>Версия: %1 | Дата: %2 | git: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="226"/>
+        <source>Размер изображения: —</source>
+        <translation>Image size: —</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="232"/>
+        <source>Режим: просмотр</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ProjectSettings</name>
@@ -579,6 +601,77 @@
         <source>Сортировать А-Я</source>
         <translation>Sort A–Z</translation>
     </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="45"/>
+        <source>Настройки проекта</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="48"/>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="323"/>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="510"/>
+        <source>ОК</source>
+        <translation type="unfinished">ОК</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="51"/>
+        <source>Применить</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="54"/>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="324"/>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="511"/>
+        <source>Отмена</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="319"/>
+        <source>Новый класс</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="320"/>
+        <source>Название класса:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="353"/>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="540"/>
+        <source>Имя класса не должно быть пустым</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="370"/>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="553"/>
+        <source>Класс с таким именем уже существует</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="453"/>
+        <source>Удаление класса</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="458"/>
+        <source>Да</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="461"/>
+        <source>Нет</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="507"/>
+        <source>Редактировать класс</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/project_settings.cpp" line="640"/>
+        <source>Цвет</source>
+        <translation type="unfinished">Color</translation>
+    </message>
 </context>
 <context>
     <name>RestoreAutoSave</name>
@@ -591,6 +684,11 @@
         <location filename="../src/qlabelme/widgets/restoreautosave.ui" line="27"/>
         <source>Восстановить все?</source>
         <translation>Restore all?</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/restoreautosave.cpp" line="23"/>
+        <source>Восстановление разметки</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -630,6 +728,7 @@
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.ui" line="104"/>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="373"/>
         <source>Выбор шрифта</source>
         <translation>Select Font</translation>
     </message>
@@ -807,6 +906,56 @@
         <source>Завершение линии</source>
         <translation>Finishing a line</translation>
     </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="28"/>
+        <source>5 секунд</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="29"/>
+        <source>10 секунд</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="30"/>
+        <source>15 секунд</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="31"/>
+        <source>30 секунд</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="32"/>
+        <source>1 минута</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="33"/>
+        <source>5 минут</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="41"/>
+        <source>ОК</source>
+        <translation type="unfinished">ОК</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="42"/>
+        <source>Применить</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="43"/>
+        <source>Отмена</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/settings.cpp" line="432"/>
+        <source>Выбор цвета</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>UnsavedChanges</name>
@@ -819,6 +968,26 @@
         <location filename="../src/qlabelme/widgets/unsaved_changes.ui" line="27"/>
         <source>Выбрать все</source>
         <translation>Select all</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/unsaved_changes.cpp" line="21"/>
+        <source>Несохраненные изменения</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/unsaved_changes.cpp" line="76"/>
+        <source>Сохранить выбранные</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/unsaved_changes.cpp" line="80"/>
+        <source>Не сохранять</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/unsaved_changes.cpp" line="84"/>
+        <source>Отмена</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

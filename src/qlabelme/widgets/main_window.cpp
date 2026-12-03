@@ -215,7 +215,7 @@ MainWindow::MainWindow(QWidget* parent) :
             .toDate(QString(__DATE__), "MMM d yyyy")
             .toString("dd.MM.yyyy");
 
-    QString vers = u8"Версия: %1 | Дата: %2 | git: %3";
+    QString vers = tr("Версия: %1 | Дата: %2 | git: %3");
     vers = vers.arg(VERSION_PROJECT)
                .arg(buildDate)
                .arg(GIT_REVISION);
@@ -223,13 +223,13 @@ MainWindow::MainWindow(QWidget* parent) :
     ui->statusBar->addPermanentWidget(new QLabel(vers, this));
 
     _imageSizeLabel = new QLabel(this);
-    _imageSizeLabel->setText(u8"Размер изображения: —");
+    _imageSizeLabel->setText(tr("Размер изображения: —"));
     _imageSizeLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     statusBar()->addWidget(_imageSizeLabel, 0);
 
     // Режим в statusBar
     _modeLabel = new QLabel(this);
-    _modeLabel->setText(u8"Режим: просмотр");
+    _modeLabel->setText(tr("Режим: просмотр"));
     _modeLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     _modeLabel->setObjectName("modeLabel");
     _modeLabel->setMinimumWidth(220);

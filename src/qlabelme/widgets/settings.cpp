@@ -25,12 +25,12 @@ Settings::Settings(QWidget* parent)
     ui->comboLanguage->setItemData(1, QStringLiteral("en"));
 
     // Автосохранение
-    ui->comboAutoSaveInterval->addItem(u8"5 секунд", 5);
-    ui->comboAutoSaveInterval->addItem(u8"10 секунд", 10);
-    ui->comboAutoSaveInterval->addItem(u8"15 секунд", 15);
-    ui->comboAutoSaveInterval->addItem(u8"30 секунд", 30);
-    ui->comboAutoSaveInterval->addItem(u8"1 минута", 60);
-    ui->comboAutoSaveInterval->addItem(u8"5 минут", 300);
+    ui->comboAutoSaveInterval->addItem(tr("5 секунд"), 5);
+    ui->comboAutoSaveInterval->addItem(tr("10 секунд"), 10);
+    ui->comboAutoSaveInterval->addItem(tr("15 секунд"), 15);
+    ui->comboAutoSaveInterval->addItem(tr("30 секунд"), 30);
+    ui->comboAutoSaveInterval->addItem(tr("1 минута"), 60);
+    ui->comboAutoSaveInterval->addItem(tr("5 минут"), 300);
 
     connect(ui->autoSaveEnabled, &QCheckBox::toggled,
             ui->comboAutoSaveInterval, &QWidget::setEnabled);
@@ -38,9 +38,9 @@ Settings::Settings(QWidget* parent)
     connect(ui->autoSaveEnabled, &QCheckBox::toggled,
             ui->labelAutoSaveInterval, &QWidget::setEnabled);
 
-    ui->buttonBox->button(QDialogButtonBox::Ok)->setText(u8"ОК");
-    ui->buttonBox->button(QDialogButtonBox::Apply)->setText(u8"Применить");
-    ui->buttonBox->button(QDialogButtonBox::Cancel)->setText(u8"Отмена");
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setText(tr("ОК"));
+    ui->buttonBox->button(QDialogButtonBox::Apply)->setText(tr("Применить"));
+    ui->buttonBox->button(QDialogButtonBox::Cancel)->setText(tr("Отмена"));
 
     ui->labelFontValue->setStyleSheet("font-weight: bold;");
 
@@ -370,7 +370,7 @@ void Settings::onPickLabelFont()
         &ok,
         initial,
         this,
-        u8"Выбор шрифта",
+        tr("Выбор шрифта"),
         QFontDialog::DontUseNativeDialog
     );
 
@@ -429,7 +429,7 @@ void Settings::attachColorPicker(QPushButton* btn, QColor* target)
     updateColorPreview(btn, *target);
     connect(btn, &QPushButton::clicked, this, [this, btn, target]
     {
-        pickColor(this, u8"Выбор цвета", *target, btn);
+        pickColor(this, tr("Выбор цвета"), *target, btn);
     });
 }
 

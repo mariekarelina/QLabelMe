@@ -42,16 +42,16 @@ ProjectSettings::ProjectSettings(QWidget* parent)
       ui(new Ui::ProjectSettings)
 {
     ui->setupUi(this);
-    setWindowTitle(u8"Настройки проекта");
+    setWindowTitle(tr("Настройки проекта"));
 
     if (QPushButton* b = ui->buttonBox->button(QDialogButtonBox::Ok))
-        b->setText(u8"ОК");
+        b->setText(tr("ОК"));
 
     if (QPushButton* b = ui->buttonBox->button(QDialogButtonBox::Apply))
-        b->setText(u8"Применить");
+        b->setText(tr("Применить"));
 
     if (QPushButton* b = ui->buttonBox->button(QDialogButtonBox::Cancel))
-        b->setText(u8"Отмена");
+        b->setText(tr("Отмена"));
 
     // Всегда открываемся на первой вкладке
     if (ui->tabWidget)
@@ -316,12 +316,12 @@ void ProjectSettings::onAddClass()
     QInputDialog dlg(this);
     dlg.setModal(true);
     dlg.setInputMode(QInputDialog::TextInput);
-    dlg.setWindowTitle(u8"Новый класс");
-    dlg.setLabelText(u8"Название класса:");
+    dlg.setWindowTitle(tr("Новый класс"));
+    dlg.setLabelText(tr("Название класса:"));
     dlg.setTextValue(QString());
 
-    dlg.setOkButtonText(u8"ОК");
-    dlg.setCancelButtonText(u8"Отмена");
+    dlg.setOkButtonText(tr("ОК"));
+    dlg.setCancelButtonText(tr("Отмена"));
 
     const QSize sz(420, 160);
 
@@ -350,7 +350,7 @@ void ProjectSettings::onAddClass()
         messageBox(
             this,
             QMessageBox::Information,
-            u8"Имя класса не должно быть пустым"
+            tr("Имя класса не должно быть пустым")
         );
         return;
     }
@@ -367,7 +367,7 @@ void ProjectSettings::onAddClass()
         messageBox(
             this,
             QMessageBox::Information,
-            u8"Класс с таким именем уже существует"
+            tr("Класс с таким именем уже существует")
         );
         return;
     }
@@ -450,15 +450,15 @@ void ProjectSettings::onRemoveClass()
         0,
         [](QMessageBox* box)
         {
-            box->setWindowTitle(u8"Удаление класса");
+            box->setWindowTitle(tr("Удаление класса"));
             box->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
             box->setDefaultButton(QMessageBox::No);
 
             if (QAbstractButton* button = box->button(QMessageBox::Yes))
-                button->setText(u8"Да");
+                button->setText(tr("Да"));
 
             if (QAbstractButton* button = box->button(QMessageBox::No))
-                button->setText(u8"Нет");
+                button->setText(tr("Нет"));
         }
     );
 
@@ -504,11 +504,11 @@ void ProjectSettings::onEditClass()
     QInputDialog dlg(this);
     dlg.setModal(true);
     dlg.setInputMode(QInputDialog::TextInput);
-    dlg.setWindowTitle(u8"Редактировать класс");
+    dlg.setWindowTitle(tr("Редактировать класс"));
     dlg.setLabelText(QString::fromUtf8("Новое имя для «%1»:").arg(oldName));
     dlg.setTextValue(oldName);
-    dlg.setOkButtonText(u8"ОК");
-    dlg.setCancelButtonText(u8"Отмена");
+    dlg.setOkButtonText(tr("ОК"));
+    dlg.setCancelButtonText(tr("Отмена"));
 
     const QSize sz(420, 160);
 
@@ -537,7 +537,7 @@ void ProjectSettings::onEditClass()
         messageBox(
             this,
             QMessageBox::Information,
-            u8"Имя класса не должно быть пустым"
+            tr("Имя класса не должно быть пустым")
         );
         return;
     }
@@ -550,7 +550,7 @@ void ProjectSettings::onEditClass()
         messageBox(
             this,
             QMessageBox::Information,
-            u8"Класс с таким именем уже существует"
+            tr("Класс с таким именем уже существует")
         );
         return;
     }
@@ -637,7 +637,7 @@ QWidget* ProjectSettings::makeClassRowWidget(QListWidgetItem* item)
         if (!cur.isValid())
             cur = QColor("#3b6cff");
 
-        QColor chosen = QColorDialog::getColor(cur, this, u8"Цвет");
+        QColor chosen = QColorDialog::getColor(cur, this, tr("Цвет"));
         if (!chosen.isValid())
             return;
 

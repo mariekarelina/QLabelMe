@@ -21,7 +21,7 @@ License::License(QWidget* parent)
     // Сохраняем переносы строк исходного файла
     ui->licenseBrowser->setLineWrapMode(QTextEdit::NoWrap);
 
-    setWindowTitle(u8"Лицензия QLabelMe");
+    setWindowTitle(tr("Лицензия QLabelMe"));
     resize(750, 550);
 
     // Загружаем полный текст лицензии из ресурсов приложения
@@ -35,7 +35,7 @@ License::License(QWidget* parent)
     else
     {
         ui->licenseBrowser->setPlainText(
-            u8"Не удалось загрузить текст лицензии.");
+            tr("Не удалось загрузить текст лицензии."));
     }
 
     // Выравниваем все абзацы лицензии по левому краю
@@ -48,7 +48,7 @@ License::License(QWidget* parent)
     cursor.movePosition(QTextCursor::Start);
     ui->licenseBrowser->setTextCursor(cursor);
 
-    ui->buttonBox->button(QDialogButtonBox::Close)->setText(u8"Закрыть");
+    ui->buttonBox->button(QDialogButtonBox::Close)->setText(tr(u8"Закрыть"));
 
     connect(ui->buttonBox, &QDialogButtonBox::rejected,
             this, &License::reject);

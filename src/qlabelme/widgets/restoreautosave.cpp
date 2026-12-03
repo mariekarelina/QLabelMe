@@ -20,7 +20,7 @@ RestoreAutoSave::RestoreAutoSave(const QStringList& documents,
 {
     ui->setupUi(this);
 
-    setWindowTitle(u8"Восстановление разметки");
+    setWindowTitle(tr("Восстановление разметки"));
 
     for (const QString& path : documents)
     {

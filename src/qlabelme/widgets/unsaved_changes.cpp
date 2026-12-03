@@ -18,7 +18,7 @@ UnsavedChanges::UnsavedChanges(const QStringList& documents, QWidget* parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(u8"Несохраненные изменения");
+    setWindowTitle(tr("Несохраненные изменения"));
     setModal(true);
     loadGeometry();
 
@@ -73,15 +73,15 @@ UnsavedChanges::UnsavedChanges(const QStringList& documents, QWidget* parent)
 
     QPushButton* saveAllButton = ui->buttonBox->button(QDialogButtonBox::SaveAll);
     if (saveAllButton)
-        saveAllButton->setText(u8"Сохранить выбранные");
+        saveAllButton->setText(tr("Сохранить выбранные"));
 
     QPushButton* discardButton = ui->buttonBox->button(QDialogButtonBox::Discard);
     if (discardButton)
-        discardButton->setText(u8"Не сохранять");
+        discardButton->setText(tr("Не сохранять"));
 
     QPushButton* cancelButton = ui->buttonBox->button(QDialogButtonBox::Cancel);
     if (cancelButton)
-        cancelButton->setText(u8"Отмена");
+        cancelButton->setText(tr("Отмена"));
 
     connect(ui->buttonBox, &QDialogButtonBox::clicked,
             this, [this](QAbstractButton* button)
