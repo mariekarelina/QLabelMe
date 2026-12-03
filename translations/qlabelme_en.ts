@@ -72,19 +72,19 @@
 <context>
     <name>LanguageChangeNotice</name>
     <message>
-        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4672"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4667"/>
         <source>Язык интерфейса</source>
         <translation>Interface language</translation>
     </message>
     <message>
-        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4675"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4670"/>
         <source>Перезапустите QLabelMe, чтобы применить выбранный язык интерфейса.</source>
         <translation>Restart QLabelMe to apply the selected interface language.</translation>
     </message>
     <message>
-        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4680"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4675"/>
         <source>ОК</source>
-        <translation>ОК</translation>
+        <translation>OK</translation>
     </message>
 </context>
 <context>
@@ -98,7 +98,12 @@
     <message>
         <location filename="../src/qlabelme/widgets/license.cpp" line="38"/>
         <source>Не удалось загрузить текст лицензии.</source>
-        <translation type="unfinished"></translation>
+        <translation>Failed to load the license text.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/license.cpp" line="51"/>
+        <source>Закрыть</source>
+        <translation>Close</translation>
     </message>
 </context>
 <context>
@@ -256,7 +261,7 @@
     <message>
         <location filename="../src/qlabelme/widgets/main_window.ui" line="430"/>
         <source>Ctrl+S</source>
-        <translation>S</translation>
+        <translation>Ctrl+S</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/main_window.ui" line="435"/>
@@ -361,7 +366,7 @@
     <message>
         <location filename="../src/qlabelme/widgets/main_window.ui" line="527"/>
         <source>R</source>
-        <translation></translation>
+        <translation>R</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/main_window.ui" line="532"/>
@@ -435,11 +440,13 @@
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/main_window.ui" line="596"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4999"/>
         <source>Сбросить разметку</source>
         <translation>Reset Annotations</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/main_window.ui" line="601"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5072"/>
         <source>Восстановить разметку</source>
         <translation>Restore Annotations</translation>
     </message>
@@ -551,23 +558,637 @@
     <message>
         <location filename="../src/qlabelme/widgets/main_window.cpp" line="218"/>
         <source>Версия: %1 | Дата: %2 | git: %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Version: %1 | Date: %2 | git: %3</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/main_window.cpp" line="226"/>
-        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10559"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10551"/>
         <source>Размер изображения: —</source>
         <translation>Image size: —</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/main_window.cpp" line="232"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11055"/>
         <source>Режим: просмотр</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode: view</translation>
     </message>
     <message>
-        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10563"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="249"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6496"/>
+        <source>Автосохранение: выкл.</source>
+        <translation>Autosave: off</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="420"/>
+        <source>&lt;пусто&gt;</source>
+        <translation>&lt;empty&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="435"/>
+        <source>Не удалось сохранить classes.yaml</source>
+        <translation>Failed to save classes.yaml</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="660"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="695"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3159"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3255"/>
+        <source>Добавление узла</source>
+        <translation>Add node</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="1044"/>
+        <source>Добавление точки</source>
+        <translation>Add point</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="1507"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="1925"/>
+        <source>Перемещение фигуры</source>
+        <translation>Move shape</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="1508"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="1926"/>
+        <source>Перемещение фигур</source>
+        <translation>Move shapes</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2428"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2855"/>
+        <source>Удалить узел</source>
+        <translation>Delete node</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2429"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2856"/>
+        <source>Возобновить редактирование</source>
+        <translation>Resume editing</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2430"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2861"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3068"/>
+        <source>Пересчитать нумерацию</source>
+        <translation>Renumber nodes</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2431"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2754"/>
+        <source>Нумерация по часовой стрелке</source>
+        <translation>Number nodes clockwise</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2432"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2836"/>
+        <source>Нумерация против часовой стрелки</source>
+        <translation>Number nodes counterclockwise</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2481"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2910"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="8386"/>
+        <source>Удаление узла</source>
+        <translation>Delete node</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2531"/>
+        <source>Возобновление полилинии</source>
+        <translation>Resume polyline</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2575"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11237"/>
+        <source>Завершение продолжения полилинии</source>
+        <translation>Finish extending polyline</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2672"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3050"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3098"/>
+        <source>Пересчет нумерации</source>
+        <translation>Renumber nodes</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="2958"/>
+        <source>Возобновление линии</source>
+        <translation>Resume line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3006"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11557"/>
+        <source>Завершение продолжения линии</source>
+        <translation>Finish extending line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3136"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3230"/>
+        <source>Добавить узел</source>
+        <translation>Add node</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3137"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3191"/>
+        <source>Полилиния -&gt; линия</source>
+        <translation>Polyline -&gt; line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3231"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10755"/>
+        <source>Объединить линии</source>
+        <translation>Merge lines</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3232"/>
+        <source>Разорвать линию</source>
+        <translation>Split line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3233"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3299"/>
+        <source>Линия -&gt; полилиния</source>
+        <translation>Line -&gt; polyline</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3569"/>
+        <source>Выберите рабочую папку с изображениями</source>
+        <translation>Select the working folder containing images</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3614"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4296"/>
+        <source>Выбранная папка не существует!</source>
+        <translation>The selected folder does not exist!</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3702"/>
+        <source>Перед экспортом завершите рисование или редактирование фигуры.</source>
+        <translation>Finish drawing or editing the shape before exporting.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3720"/>
+        <source>Не удалось экспортировать разметку:
+%1
+
+%2</source>
+        <translation>Failed to export annotations:
+%1
+
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3739"/>
+        <source>Сначала откройте изображение для экспорта.</source>
+        <translation>Open an image before exporting.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3763"/>
+        <source>Перед экспортом завершите создание или редактирование фигуры.</source>
+        <translation>Finish creating or editing the shape before exporting.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3804"/>
+        <source>Экспортировано файлов: %1.
+
+Ошибки экспорта:
+%2</source>
+        <translation>Files exported: %1.
+
+Export errors:
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="3811"/>
+        <source>Экспортировано файлов: %1.</source>
+        <translation>Files exported: %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4418"/>
+        <source>Удалить выбранные фигуры?</source>
+        <translation>Delete the selected shapes?</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4422"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4447"/>
+        <source>Удаление фигур</source>
+        <translation>Delete shapes</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4427"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5004"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5077"/>
+        <source>Да</source>
+        <translation>Yes</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4430"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5007"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5080"/>
+        <source>Нет</source>
+        <translation>No</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4446"/>
+        <source>Удаление фигуры</source>
+        <translation>Delete shape</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="4995"/>
+        <source>Удалить всю разметку на текущем снимке?</source>
+        <translation>Delete all annotations for the current image?</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5032"/>
+        <source>Сброс разметки</source>
+        <translation>Reset annotations</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5055"/>
+        <source>Файл разметки не найден:
+%1</source>
+        <translation>Annotation file not found:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5068"/>
+        <source>Восстановить разметку из файла .yaml?
+Все несохраненные изменения будут потеряны</source>
+        <translation>Restore annotations from the .yaml file?
+All unsaved changes will be lost</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5393"/>
+        <source>Не удалось восстановить следующие резервные копии:
+%1
+
+Для этих изображений выполнена попытка загрузки основной разметки.
+Резервные файлы оставлены на диске.</source>
+        <translation>Failed to restore the following backups:
+%1
+
+An attempt was made to load the primary annotation files for these images.
+The backup files have been kept on disk.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5512"/>
+        <source>Смена класса</source>
+        <translation>Change class</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5920"/>
+        <source>Вставка примитива</source>
+        <translation>Paste shape</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="5921"/>
+        <source>Вставка примитивов</source>
+        <translation>Paste shapes</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6210"/>
+        <source>Не удалось сохранить файл разметки</source>
+        <translation>Failed to save the annotation file</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6254"/>
+        <source>Не удалось удалить резервную копию:
+%1</source>
+        <translation>Failed to delete the backup file:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6270"/>
+        <source>Изображение не загружено.</source>
+        <translation>No image is loaded.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6330"/>
+        <source>Фигура содержит некорректные координаты.</source>
+        <translation>The shape contains invalid coordinates.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6370"/>
+        <source>Не удалось подготовить изображение для экспорта.</source>
+        <translation>Failed to prepare the image for export.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6488"/>
+        <source>Автосохранение: вкл.</source>
+        <translation>Autosave: on</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6490"/>
+        <source>Автоматическое сохранение еще не выполнялось</source>
+        <translation>No autosave has been performed yet</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6571"/>
+        <source>Автосохранение: ошибка</source>
+        <translation>Autosave: error</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="6572"/>
+        <source>Не удалось записать резервные копии:
+%1</source>
+        <translation>Failed to write backup files:
+%1</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7280"/>
+        <source>Ошибка при чтении базового файла с классами!</source>
+        <translation>Failed to read the base class file!</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7289"/>
+        <source>Ошибка при сохранении в базовый файл с классами!  Более подробную информацию смотри в .log файле</source>
+        <translation>Failed to save to the base class file!  See the .log file for more information.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7302"/>
+        <source>Ошибка при чтении файла с классами!  Более подробную информацию смотри в .log файле</source>
+        <translation>Failed to read the class file!  See the .log file for more information.</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7356"/>
+        <source>Нет секции классов</source>
+        <translation>The classes section is missing</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7695"/>
+        <source>Точка</source>
+        <translation>Point</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7696"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7724"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7757"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7791"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7824"/>
+        <source>Центр: (%1; %2)</source>
+        <translation>Center: (%1; %2)</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7715"/>
+        <source>Прямоугольник</source>
+        <translation>Rectangle</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7716"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7749"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7783"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7816"/>
+        <source>TL точка: (%1; %2)</source>
+        <translation>Top-left corner: (%1; %2)</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7720"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7753"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7787"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7820"/>
+        <source>BR точка: (%1; %2)</source>
+        <translation>Bottom-right corner: (%1; %2)</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7728"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7761"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7795"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7828"/>
+        <source>Ширина: %1</source>
+        <translation>Width: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7729"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7762"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7796"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7829"/>
+        <source>Высота: %1</source>
+        <translation>Height: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7748"/>
+        <source>Полилиния</source>
+        <translation>Polyline</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7782"/>
+        <source>Линия</source>
+        <translation>Line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7815"/>
+        <source>Круг</source>
+        <translation>Circle</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7922"/>
+        <source>Скрыть разметку</source>
+        <translation>Hide annotations</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7922"/>
+        <source>Показать разметку</source>
+        <translation>Show annotations</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="7925"/>
+        <source>Удалить (Del)</source>
+        <translation>Delete (Del)</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="8857"/>
+        <source>Перемещение точки</source>
+        <translation>Move point</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="8875"/>
+        <source>Перемещение узла полилинии</source>
+        <translation>Move polyline node</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="8893"/>
+        <source>Перемещение узла линии</source>
+        <translation>Move line node</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="8907"/>
+        <source>Редактирование прямоугольника</source>
+        <translation>Edit rectangle</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="8920"/>
+        <source>Изменение радиуса круга</source>
+        <translation>Change circle radius</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="8928"/>
+        <source>Редактирование фигуры</source>
+        <translation>Edit shape</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10184"/>
+        <source>Добавлен прямоугольник</source>
+        <translation>Add rectangle</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10299"/>
+        <source>Добавление круга</source>
+        <translation>Add circle</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10555"/>
         <source>Размер изображения: %1 × %2</source>
         <translation>Image size: %1 × %2</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10567"/>
+        <source>Объединение линий: кликните по КОНЕЧНОЙ точке первой линии</source>
+        <translation>Merge lines: click an ENDPOINT of the first line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10579"/>
+        <source>Объединение линий отменено</source>
+        <translation>Line merge canceled</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10609"/>
+        <source>Объединение линий: теперь кликните по КОНЕЧНОЙ точке второй линии</source>
+        <translation>Merge lines: now click an ENDPOINT of the second line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10652"/>
+        <source>Нельзя объединить линии разных классов:
+&quot;%1&quot; и &quot;%2&quot;</source>
+        <translation>Cannot merge lines of different classes:
+"%1" and "%2"</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10795"/>
+        <source>Нельзя разорвать линию: нужно минимум 4 точки</source>
+        <translation>Cannot split the line: at least 4 points are required</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10842"/>
+        <source>Нельзя разорвать по этому ребру: получится линия из одной точки.  Выберите внутреннее ребро</source>
+        <translation>Cannot split at this edge: one of the resulting lines would contain only one point.  Select an internal edge</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10878"/>
+        <source>Разрыв линии</source>
+        <translation>Split line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10979"/>
+        <source>Режим: линейка — ЛКМ поставить вторую точку</source>
+        <translation>Mode: ruler — left-click to place the second point</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10980"/>
+        <source>Режим: линейка — ЛКМ поставить первую точку</source>
+        <translation>Mode: ruler — left-click to place the first point</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10986"/>
+        <source>Прямоугольник: выберите противоположный угол; ЛКМ — завершить; Shift — квадрат</source>
+        <translation>Rectangle: choose the opposite corner; left-click to finish; hold Shift for a square</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10987"/>
+        <source>Прямоугольник: выберите первый угол; ЛКМ — поставить угол</source>
+        <translation>Rectangle: choose the first corner; left-click to place it</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10994"/>
+        <source>Круг: выберите точку на окружности; ЛКМ — задать радиус и завершить</source>
+        <translation>Circle: choose a point on the circumference; left-click to set the radius and finish</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10995"/>
+        <source>Круг: выберите центр; ЛКМ — поставить центр</source>
+        <translation>Circle: choose the center; left-click to place it</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11001"/>
+        <source>Точка: ЛКМ — поставить, затем выбрать класс</source>
+        <translation>Point: left-click to place it, then choose a class</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11014"/>
+        <source>фигура</source>
+        <translation>shape</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11016"/>
+        <source>полилиния</source>
+        <translation>polyline</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11018"/>
+        <source>линия</source>
+        <translation>line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11020"/>
+        <source>точка</source>
+        <translation>point</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11022"/>
+        <source>Режим: рисование (%1)</source>
+        <translation>Mode: drawing (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11027"/>
+        <source>Режим: зум-область</source>
+        <translation>Mode: zoom to area</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11032"/>
+        <source>Режим: соединение линий</source>
+        <translation>Mode: merge lines</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11042"/>
+        <source>Режим: перемещение (изображение)</source>
+        <translation>Mode: moving (image)</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11047"/>
+        <source>Режим: редактирование</source>
+        <translation>Mode: editing</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11052"/>
+        <source>Режим: продолжение</source>
+        <translation>Mode: extending</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11181"/>
+        <source>Добавление полилинии</source>
+        <translation>Add polyline</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11267"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11343"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11380"/>
+        <source>Узел полилинии</source>
+        <translation>Polyline node</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11501"/>
+        <source>Добавление линии</source>
+        <translation>Add line</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11586"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11634"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11670"/>
+        <source>Узел линии</source>
+        <translation>Line node</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="11748"/>
+        <source>Перемещение фигуры в списке</source>
+        <translation>Move shape in list</translation>
     </message>
 </context>
 <context>
@@ -610,73 +1231,73 @@
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="45"/>
         <source>Настройки проекта</source>
-        <translation type="unfinished"></translation>
+        <translation>Project Settings</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="48"/>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="323"/>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="510"/>
         <source>ОК</source>
-        <translation type="unfinished">ОК</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="51"/>
         <source>Применить</source>
-        <translation type="unfinished"></translation>
+        <translation>Apply</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="54"/>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="324"/>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="511"/>
         <source>Отмена</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancel</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="319"/>
         <source>Новый класс</source>
-        <translation type="unfinished"></translation>
+        <translation>New Class</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="320"/>
         <source>Название класса:</source>
-        <translation type="unfinished"></translation>
+        <translation>Class name:</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="353"/>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="540"/>
         <source>Имя класса не должно быть пустым</source>
-        <translation type="unfinished"></translation>
+        <translation>The class name must not be empty</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="370"/>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="553"/>
         <source>Класс с таким именем уже существует</source>
-        <translation type="unfinished"></translation>
+        <translation>A class with this name already exists</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="453"/>
         <source>Удаление класса</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete Class</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="458"/>
         <source>Да</source>
-        <translation type="unfinished"></translation>
+        <translation>Yes</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="461"/>
         <source>Нет</source>
-        <translation type="unfinished"></translation>
+        <translation>No</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="507"/>
         <source>Редактировать класс</source>
-        <translation type="unfinished"></translation>
+        <translation>Edit Class</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/project_settings.cpp" line="640"/>
         <source>Цвет</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Color</translation>
     </message>
 </context>
 <context>
@@ -694,7 +1315,7 @@
     <message>
         <location filename="../src/qlabelme/widgets/restoreautosave.cpp" line="23"/>
         <source>Восстановление разметки</source>
-        <translation type="unfinished"></translation>
+        <translation>Restore Annotations</translation>
     </message>
 </context>
 <context>
@@ -915,52 +1536,52 @@
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="28"/>
         <source>5 секунд</source>
-        <translation type="unfinished"></translation>
+        <translation>5 seconds</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="29"/>
         <source>10 секунд</source>
-        <translation type="unfinished"></translation>
+        <translation>10 seconds</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="30"/>
         <source>15 секунд</source>
-        <translation type="unfinished"></translation>
+        <translation>15 seconds</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="31"/>
         <source>30 секунд</source>
-        <translation type="unfinished"></translation>
+        <translation>30 seconds</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="32"/>
         <source>1 минута</source>
-        <translation type="unfinished"></translation>
+        <translation>1 minute</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="33"/>
         <source>5 минут</source>
-        <translation type="unfinished"></translation>
+        <translation>5 minutes</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="41"/>
         <source>ОК</source>
-        <translation type="unfinished">ОК</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="42"/>
         <source>Применить</source>
-        <translation type="unfinished"></translation>
+        <translation>Apply</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="43"/>
         <source>Отмена</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancel</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/settings.cpp" line="432"/>
         <source>Выбор цвета</source>
-        <translation type="unfinished"></translation>
+        <translation>Select Color</translation>
     </message>
 </context>
 <context>
@@ -978,22 +1599,119 @@
     <message>
         <location filename="../src/qlabelme/widgets/unsaved_changes.cpp" line="21"/>
         <source>Несохраненные изменения</source>
-        <translation type="unfinished"></translation>
+        <translation>Unsaved Changes</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/unsaved_changes.cpp" line="76"/>
         <source>Сохранить выбранные</source>
-        <translation type="unfinished"></translation>
+        <translation>Save Selected</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/unsaved_changes.cpp" line="80"/>
         <source>Не сохранять</source>
-        <translation type="unfinished"></translation>
+        <translation>Don't Save</translation>
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/unsaved_changes.cpp" line="84"/>
         <source>Отмена</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancel</translation>
+    </message>
+</context>
+<context>
+    <name>UserGuide</name>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="22"/>
+        <source>Руководство пользователя QLabelMe</source>
+        <translation>QLabelMe User Guide</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="44"/>
+        <source>Закрыть</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="77"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="149"/>
+        <source>Интерфейс программы</source>
+        <translation>Application Interface</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="78"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="150"/>
+        <source>Открытие и просмотр изображений</source>
+        <translation>Opening and Viewing Images</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="79"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="151"/>
+        <source>Создание разметки</source>
+        <translation>Creating Annotations</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="80"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="152"/>
+        <source>Выделение и редактирование</source>
+        <translation>Selection and Editing</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="81"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="153"/>
+        <source>Узлы и операции с линиями</source>
+        <translation>Nodes and Line Operations</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="82"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="154"/>
+        <source>Классы объектов</source>
+        <translation>Object Classes</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="83"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="155"/>
+        <source>Нумерация и рамки</source>
+        <translation>Node Numbering and Bounding Boxes</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="84"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="156"/>
+        <source>Копирование и история действий</source>
+        <translation>Copying and Undo History</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="85"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="157"/>
+        <source>Сохранение разметки</source>
+        <translation>Saving Annotations</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="86"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="158"/>
+        <source>Автосохранение</source>
+        <translation>Autosave</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="87"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="159"/>
+        <source>Линейка</source>
+        <translation>Ruler</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="88"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="160"/>
+        <source>Настройки</source>
+        <translation>Settings</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="89"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="161"/>
+        <source>Горячие клавиши</source>
+        <translation>Keyboard Shortcuts</translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="90"/>
+        <location filename="../src/qlabelme/widgets/user_guide.cpp" line="162"/>
+        <source>Управление мышью</source>
+        <translation>Mouse Controls</translation>
     </message>
 </context>
 </TS>

@@ -246,7 +246,7 @@ MainWindow::MainWindow(QWidget* parent) :
     updateModeLabel();
 
     _autoSaveLabel = new QLabel(this);
-    _autoSaveLabel->setText(u8"Автосохранение: выкл.");
+    _autoSaveLabel->setText(tr("Автосохранение: выкл."));
     _autoSaveLabel->setContentsMargins(8, 0, 8, 0);
 
     statusBar()->addWidget(_autoSaveLabel, 0);
@@ -417,7 +417,7 @@ MainWindow::MainWindow(QWidget* parent) :
     ui->toolBar->setIconSize(QSize(32, 32));
 
     _undoView = ui->undoView;
-    _undoView->setEmptyLabel(u8"<пусто>");
+    _undoView->setEmptyLabel(tr("<пусто>"));
 
     // Классы в настройках
     _projPropsDialog = new ProjectSettings(this);
@@ -432,7 +432,7 @@ MainWindow::MainWindow(QWidget* parent) :
             messageBox(
                 this,
                 QMessageBox::Warning,
-                u8"Не удалось сохранить classes.yaml"
+                tr("Не удалось сохранить classes.yaml")
             );
         }
     });
@@ -657,7 +657,7 @@ void MainWindow::graphicsView_mousePressEvent(QMouseEvent* mouseEvent, GraphicsV
                         stack->push(new undo::NodeEdit(doc.get(),
                                                        polyline,
                                                        data,
-                                                       u8"Добавление узла"));
+                                                       tr("Добавление узла")));
 
                         if (!doc->isModified)
                         {
@@ -692,7 +692,7 @@ void MainWindow::graphicsView_mousePressEvent(QMouseEvent* mouseEvent, GraphicsV
                         stack->push(new undo::NodeEdit(doc.get(),
                                                        line,
                                                        data,
-                                                       u8"Добавление узла"));
+                                                       tr("Добавление узла")));
 
                         if (!doc->isModified)
                         {
@@ -1041,7 +1041,7 @@ void MainWindow::graphicsView_mousePressEvent(QMouseEvent* mouseEvent, GraphicsV
             {
                 stack->push(new undo::Create(doc.get(),
                                              _currPoint,
-                                             u8"Добавление точки"));
+                                             tr("Добавление точки")));
             }
 
             doc->markModified();
@@ -1430,7 +1430,7 @@ void MainWindow::graphicsView_mouseReleaseEvent(QMouseEvent* mouseEvent, Graphic
     //         QPointF after = _videoRect->pos();
     //         pushMoveImageCommand(_shiftImageBeforePos,
     //                              after,
-    //                              u8"Перемещение изображения"));
+    //                              tr("Перемещение изображения")));
     //     }
     //     updateModeLabel();
     //     mouseEvent->accept();
@@ -1504,8 +1504,8 @@ void MainWindow::graphicsView_mouseReleaseEvent(QMouseEvent* mouseEvent, Graphic
                         if (QUndoStack* stack = activeUndoStack())
                         {
                             const QString description = (shapes.count() == 1)
-                                                        ? u8"Перемещение фигуры"
-                                                        : u8"Перемещение фигур";
+                                                        ? tr("Перемещение фигуры")
+                                                        : tr("Перемещение фигур");
 
                             stack->push(new undo::Move(doc.get(), shapes, description, delta));
                         }
@@ -1922,8 +1922,8 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                 shape->moveBy(delta.x(), delta.y());
 
             const QString description = (shapes.size() == 1)
-                                        ? u8"Перемещение фигуры"
-                                        : u8"Перемещение фигур";
+                                        ? tr("Перемещение фигуры")
+                                        : tr("Перемещение фигур");
 
             stack->push(new undo::Move(doc.get(), shapes, description, delta));
 
@@ -2425,11 +2425,11 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                     if (qgraph::Polyline* polyline = dynamic_cast<qgraph::Polyline*>(parent))
                     {
                         QMenu menu {ui->graphView};
-                        QAction* actRemove = menu.addAction(u8"Удалить узел");
-                        QAction* actResume = menu.addAction(u8"Возобновить редактирование");
-                        QAction* actRecalc = menu.addAction(u8"Пересчитать нумерацию");
-                        QAction* actClockwise = menu.addAction(u8"Нумерация по часовой стрелке");
-                        QAction* actCounterClockwise = menu.addAction(u8"Нумерация против часовой стрелки");
+                        QAction* actRemove = menu.addAction(tr("Удалить узел"));
+                        QAction* actResume = menu.addAction(tr("Возобновить редактирование"));
+                        QAction* actRecalc = menu.addAction(tr("Пересчитать нумерацию"));
+                        QAction* actClockwise = menu.addAction(tr("Нумерация по часовой стрелке"));
+                        QAction* actCounterClockwise = menu.addAction(tr("Нумерация против часовой стрелки"));
 
                         QAction* chosen = menu.exec(ce->globalPos());
 
@@ -2478,7 +2478,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                     stack->push(new undo::NodeEdit(currentDocument().get(),
                                                                    polyline,
                                                                    data,
-                                                                   u8"Удаление узла"));
+                                                                   tr("Удаление узла")));
                                 }
 
                                 if (Document::Ptr doc = currentDocument(); doc && !doc->isModified)
@@ -2528,7 +2528,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                 stack->push(new undo::ResumeEdit(doc.get(),
                                                                  polyline,
                                                                  data,
-                                                                 u8"Возобновление полилинии"));
+                                                                 tr("Возобновление полилинии")));
 
                                 if (!doc->isModified)
                                 {
@@ -2572,7 +2572,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                         stack->push(new undo::ResumeEdit(doc.get(),
                                                                          _polyline,
                                                                          data,
-                                                                         u8"Завершение продолжения полилинии"));
+                                                                         tr("Завершение продолжения полилинии")));
 
                                         if (!doc->isModified)
                                         {
@@ -2669,7 +2669,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                 stack->push(new undo::NumberingEdit(doc.get(),
                                                                     polyline,
                                                                     data,
-                                                                    u8"Пересчет нумерации"));
+                                                                    tr("Пересчет нумерации")));
 
                                 if (!doc->isModified)
                                 {
@@ -2751,7 +2751,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                 stack->push(new undo::NumberingEdit(doc.get(),
                                                                     polyline,
                                                                     data,
-                                                                    u8"Нумерация по часовой стрелке"));
+                                                                    tr("Нумерация по часовой стрелке")));
 
                                 if (!doc->isModified)
                                 {
@@ -2833,7 +2833,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                 stack->push(new undo::NumberingEdit(doc.get(),
                                                                     polyline,
                                                                     data,
-                                                                    u8"Нумерация против часовой стрелки"));
+                                                                    tr("Нумерация против часовой стрелки")));
 
                                 if (!doc->isModified)
                                 {
@@ -2852,13 +2852,13 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                     {
                         QMenu menu(ui->graphView);
 
-                        QAction* actRemove = menu.addAction(u8"Удалить узел");
-                        QAction* actResume = menu.addAction(u8"Возобновить редактирование");
+                        QAction* actRemove = menu.addAction(tr("Удалить узел"));
+                        QAction* actResume = menu.addAction(tr("Возобновить редактирование"));
                         QAction* actRecalc = nullptr;
                         const  QVector<qgraph::DragCircle*>& circles = line->circles();
                         const int idx = circles.indexOf(circle);
                         if ((idx == 0) || (idx == circles.size() - 1))
-                            actRecalc = menu.addAction(u8"Пересчитать нумерацию");
+                            actRecalc = menu.addAction(tr("Пересчитать нумерацию"));
 
                         QAction* chosen = menu.exec(ce->globalPos());
 
@@ -2907,7 +2907,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                     stack->push(new undo::NodeEdit(currentDocument().get(),
                                                                    line,
                                                                    data,
-                                                                   u8"Удаление узла"));
+                                                                   tr("Удаление узла")));
                                 }
 
                                 if (Document::Ptr doc = currentDocument(); doc && !doc->isModified)
@@ -2955,7 +2955,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                     doc.get(),
                                     line,
                                     data,
-                                    u8"Возобновление линии"));
+                                    tr("Возобновление линии")));
 
                                 if (!doc->isModified)
                                 {
@@ -3003,7 +3003,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                             doc.get(),
                                             _line,
                                             data,
-                                            u8"Завершение продолжения линии"));
+                                            tr("Завершение продолжения линии")));
 
                                         if (!doc->isModified)
                                         {
@@ -3047,7 +3047,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                 stack->push(new undo::NumberingEdit(doc.get(),
                                                                     line,
                                                                     data,
-                                                                    u8"Пересчет нумерации"));
+                                                                    tr("Пересчет нумерации")));
 
                                 if (!doc->isModified)
                                 {
@@ -3065,7 +3065,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                     if (qgraph::Rectangle* rect = dynamic_cast<qgraph::Rectangle*>(parent))
                     {
                         QMenu menu(ui->graphView);
-                        QAction* actRecalc = menu.addAction(u8"Пересчитать нумерацию");
+                        QAction* actRecalc = menu.addAction(tr("Пересчитать нумерацию"));
 
                         QAction* chosen = menu.exec(ce->globalPos());
                         if (chosen == actRecalc)
@@ -3095,7 +3095,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                                 stack->push(new undo::NumberingEdit(doc.get(),
                                                                     rect,
                                                                     data,
-                                                                    u8"Пересчет нумерации"));
+                                                                    tr("Пересчет нумерации")));
                                 if (!doc->isModified)
                                 {
                                     doc->markModified();
@@ -3133,8 +3133,8 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                     break;
 
                 QMenu menu(ui->graphView);
-                QAction* actAdd = menu.addAction(u8"Добавить узел");
-                QAction* actToLine = menu.addAction(u8"Полилиния -> линия");
+                QAction* actAdd = menu.addAction(tr("Добавить узел"));
+                QAction* actToLine = menu.addAction(tr("Полилиния -> линия"));
 
                 QAction* chosen = menu.exec(ce->globalPos());
                 if (chosen == actAdd)
@@ -3156,7 +3156,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                             stack->push(new undo::NodeEdit(currentDocument().get(),
                                                            polyline,
                                                            data,
-                                                           u8"Добавление узла"));
+                                                           tr("Добавление узла")));
 
                             if (Document::Ptr doc = currentDocument(); doc && !doc->isModified)
                             {
@@ -3188,7 +3188,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                     undo::Replace* command = new undo::Replace(doc.get(),
                                                                polyline,
                                                                data,
-                                                               u8"Полилиния -> линия");
+                                                               tr("Полилиния -> линия"));
                     if (command->isValid())
                     {
                         stack->push(command);
@@ -3227,10 +3227,10 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                     break;
 
                 QMenu menu(ui->graphView);
-                QAction* actAdd = menu.addAction(u8"Добавить узел");
-                QAction* actMerge = menu.addAction(u8"Объединить линии");
-                QAction* actSplit = menu.addAction(u8"Разорвать линию");
-                QAction* actToPolyline = menu.addAction(u8"Линия -> полилиния");
+                QAction* actAdd = menu.addAction(tr("Добавить узел"));
+                QAction* actMerge = menu.addAction(tr("Объединить линии"));
+                QAction* actSplit = menu.addAction(tr("Разорвать линию"));
+                QAction* actToPolyline = menu.addAction(tr("Линия -> полилиния"));
 
                 QAction* chosen = menu.exec(ce->globalPos());
                 if (chosen == actAdd)
@@ -3252,7 +3252,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                             stack->push(new undo::NodeEdit(currentDocument().get(),
                                                            line,
                                                            data,
-                                                           u8"Добавление узла"));
+                                                           tr("Добавление узла")));
 
                             if (Document::Ptr doc = currentDocument(); doc && !doc->isModified)
                             {
@@ -3296,7 +3296,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                     undo::Replace* command = new undo::Replace(doc.get(),
                                                                line,
                                                                data,
-                                                               u8"Линия -> полилиния");
+                                                               tr("Линия -> полилиния"));
                     if (command->isValid())
                     {
                         stack->push(command);
@@ -3566,7 +3566,7 @@ void MainWindow::on_actOpen_triggered(bool)
         | QFileDialog::ShowDirsOnly
         | QFileDialog::DontResolveSymlinks);
 
-    dialog.setWindowTitle(u8"Выберите рабочую папку с изображениями");
+    dialog.setWindowTitle(tr("Выберите рабочую папку с изображениями"));
     dialog.setFileMode(QFileDialog::Directory);
     dialog.setAcceptMode(QFileDialog::AcceptOpen);
     QDir parentDirectory(initialDir);
@@ -3611,7 +3611,7 @@ void MainWindow::on_actOpen_triggered(bool)
         messageBox(
             this,
             QMessageBox::Warning,
-            u8"Выбранная папка не существует!"
+            tr("Выбранная папка не существует!")
         );
 
         return;
@@ -3699,7 +3699,7 @@ void MainWindow::on_actExportLabelMeJson_triggered(bool)
         messageBox(
             this,
             QMessageBox::Information,
-            u8"Перед экспортом завершите рисование или редактирование фигуры."
+            tr("Перед экспортом завершите рисование или редактирование фигуры.")
         );
         return;
     }
@@ -3717,15 +3717,14 @@ void MainWindow::on_actExportLabelMeJson_triggered(bool)
         messageBox(
             this,
             QMessageBox::Warning,
-            QString::fromUtf8(
-                u8"Не удалось экспортировать разметку:\n%1\n\n%2"
+            tr("Не удалось экспортировать разметку:\n%1\n\n%2"
             ).arg(QDir::toNativeSeparators(filePath)).arg(error)
         );
         return;
     }
 
     statusBar()->showMessage(
-        QString::fromUtf8(u8"Разметка экспортирована: %1")
+        QString::fromUtf8("Разметка экспортирована: %1")
             .arg(QDir::toNativeSeparators(filePath)),
         5000
     );
@@ -3737,7 +3736,7 @@ void MainWindow::on_actExportAllLabelMeJson_triggered(bool)
     if (!doc || !doc->scene || !doc->videoRect || doc->pixmap.isNull())
     {
         messageBox(this, QMessageBox::Information,
-                   u8"Сначала откройте изображение для экспорта.");
+                   tr("Сначала откройте изображение для экспорта."));
         return;
     }
 
@@ -3761,7 +3760,7 @@ void MainWindow::on_actExportAllLabelMeJson_triggered(bool)
     if (editingDocument)
     {
         messageBox(this, QMessageBox::Information,
-                   u8"Перед экспортом завершите создание или редактирование фигуры.");
+                   tr("Перед экспортом завершите создание или редактирование фигуры."));
         return;
     }
     int exportedCount = 0;
@@ -3787,7 +3786,7 @@ void MainWindow::on_actExportAllLabelMeJson_triggered(bool)
         if (!writeLabelMeJsonFile(exportDoc, filePath, error))
         {
             errors.append(
-                QString::fromUtf8(u8"%1:\n%2")
+                QString::fromUtf8("%1:\n%2")
                     .arg(QDir::toNativeSeparators(filePath))
                     .arg(error)
             );
@@ -3802,19 +3801,15 @@ void MainWindow::on_actExportAllLabelMeJson_triggered(bool)
         messageBox(
             this,
             QMessageBox::Warning,
-            QString::fromUtf8(
-                u8"Экспортировано файлов: %1.\n\n"
-                u8"Ошибки экспорта:\n%2"
+            tr("Экспортировано файлов: %1.\n\n"
+               "Ошибки экспорта:\n%2"
             ).arg(exportedCount).arg(errors.join("\n\n"))
         );
         return;
     }
 
-    statusBar()->showMessage(
-        QString::fromUtf8(u8"Экспортировано файлов: %1.")
-            .arg(exportedCount),
-        5000
-    );
+    statusBar()->showMessage(tr("Экспортировано файлов: %1.")
+            .arg(exportedCount), 5000);
 }
 
 void MainWindow::on_actSaveAll_triggered(bool)
@@ -4298,7 +4293,7 @@ void MainWindow::setWorkingFolder(const QString& folderPath)
         messageBox(
             this,
             QMessageBox::Warning,
-            u8"Выбранная папка не существует!"
+            tr("Выбранная папка не существует!")
         );
         return;
     }
@@ -4420,19 +4415,19 @@ void MainWindow::on_actDelete_triggered()
         const QMessageBox::StandardButton answer = messageBox(
             this,
             QMessageBox::Question,
-            u8"Удалить выбранные фигуры?",
+            tr("Удалить выбранные фигуры?"),
             0,
             [](QMessageBox* box)
             {
-                box->setWindowTitle(u8"Удаление фигур");
+                box->setWindowTitle(tr("Удаление фигур"));
                 box->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
                 box->setDefaultButton(QMessageBox::No);
 
                 if (QAbstractButton* yesButton = box->button(QMessageBox::Yes))
-                    yesButton->setText(u8"Да");
+                    yesButton->setText(tr("Да"));
 
                 if (QAbstractButton* noButton = box->button(QMessageBox::No))
-                    noButton->setText(u8"Нет");
+                    noButton->setText(tr("Нет"));
             }
         );
 
@@ -4448,8 +4443,8 @@ void MainWindow::on_actDelete_triggered()
     }
 
     const QString description = (shapes.size() == 1)
-                                ? u8"Удаление фигуры"
-                                : u8"Удаление фигур";
+                                ? tr("Удаление фигуры")
+                                : tr("Удаление фигур");
 
     doc->_undoStack->push(new undo::Delete(doc, shapes, description));
 
@@ -4641,8 +4636,8 @@ void MainWindow::on_actSettingsApp_triggered()
 
             // Загружаем каталог выбранного языка
             const QString translationPath =
-                QCoreApplication::applicationDirPath()
-                + QStringLiteral("/qlabelme_%1.qm").arg(v.interfaceLanguage);
+                QStringLiteral(":/translations/qlabelme_%1.qm")
+                    .arg(v.interfaceLanguage);
 
             const bool translationLoaded =
                 notificationTranslator.load(translationPath);
@@ -4997,19 +4992,19 @@ void MainWindow::on_actResetAnnotation_triggered()
     const QMessageBox::StandardButton answer = messageBox(
         this,
         QMessageBox::Question,
-        u8"Удалить всю разметку на текущем снимке?",
+        tr("Удалить всю разметку на текущем снимке?"),
         0,
         [](QMessageBox* box)
         {
-            box->setWindowTitle(u8"Сбросить разметку");
+            box->setWindowTitle(tr("Сбросить разметку"));
             box->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
             box->setDefaultButton(QMessageBox::No);
 
             if (QAbstractButton* yesButton = box->button(QMessageBox::Yes))
-                yesButton->setText(u8"Да");
+                yesButton->setText(tr("Да"));
 
             if (QAbstractButton* noButton = box->button(QMessageBox::No))
-                noButton->setText(u8"Нет");
+                noButton->setText(tr("Нет"));
         }
     );
 
@@ -5034,7 +5029,7 @@ void MainWindow::on_actResetAnnotation_triggered()
 
     stack->push(new undo::ResetAnnotation(doc.get(),
                                           shapes,
-                                          u8"Сброс разметки"));
+                                          tr("Сброс разметки")));
 
     doc->markModified();
     updateFileListDisplay(doc->filePath);
@@ -5057,7 +5052,7 @@ void MainWindow::on_actRestoreAnnotation_triggered()
         messageBox(
             this,
             QMessageBox::Information,
-            QString(u8"Файл разметки не найден:\n%1").arg(yamlPath)
+            QString(tr("Файл разметки не найден:\n%1")).arg(yamlPath)
         );
         return;
     }
@@ -5070,19 +5065,19 @@ void MainWindow::on_actRestoreAnnotation_triggered()
         const QMessageBox::StandardButton answer = messageBox(
             this,
             QMessageBox::Question,
-            u8"Восстановить разметку из файла .yaml?\nВсе несохраненные изменения будут потеряны",
+            tr("Восстановить разметку из файла .yaml?\nВсе несохраненные изменения будут потеряны"),
             0,
             [](QMessageBox* box)
             {
-                box->setWindowTitle(u8"Восстановить разметку");
+                box->setWindowTitle(tr("Восстановить разметку"));
                 box->setStandardButtons(QMessageBox::Yes | QMessageBox::No);
                 box->setDefaultButton(QMessageBox::No);
 
                 if (QAbstractButton* yesButton = box->button(QMessageBox::Yes))
-                    yesButton->setText(u8"Да");
+                    yesButton->setText(tr("Да"));
 
                 if (QAbstractButton* noButton = box->button(QMessageBox::No))
-                    noButton->setText(u8"Нет");
+                    noButton->setText(tr("Нет"));
             }
         );
 
@@ -5395,10 +5390,9 @@ void MainWindow::loadFilesFromFolder(const QString& folderPath)
         messageBox(
             this,
             QMessageBox::Warning,
-            QString::fromUtf8(
-                u8"Не удалось восстановить следующие резервные копии:\n%1\n\n"
-                u8"Для этих изображений выполнена попытка загрузки основной разметки.\n"
-                u8"Резервные файлы оставлены на диске."
+                tr("Не удалось восстановить следующие резервные копии:\n%1\n\n"
+                   "Для этих изображений выполнена попытка загрузки основной разметки.\n"
+                   "Резервные файлы оставлены на диске."
             ).arg(failedAutoSaveFiles.join("\n"))
         );
     }
@@ -5515,7 +5509,7 @@ void MainWindow::changeClassForSceneItem(QGraphicsItem* item)
     if (item->scene())
         item->scene()->update();
 
-    stack->push(new undo::ChangeClass(doc.get(), item, data, u8"Смена класса"));
+    stack->push(new undo::ChangeClass(doc.get(), item, data, tr("Смена класса")));
 
     if (!doc->isModified)
     {
@@ -5923,8 +5917,8 @@ void MainWindow::pasteCopiedShapesToCurrentScene()
 
     ui->polygonList->setFocus();
 
-    QString descr = (newItems.count() == 1) ? u8"Вставка примитива"
-                                            : u8"Вставка примитивов";
+    QString descr = (newItems.count() == 1) ? tr("Вставка примитива")
+                                            : tr("Вставка примитивов");
 
     if (stack)
         stack->push(new undo::Paste(doc.get(), newItems, descr, _pasteSeriesId));
@@ -6213,7 +6207,7 @@ bool MainWindow::saveAnnotationToFile(Document::Ptr doc, bool showError)
             messageBox(
                 this,
                 QMessageBox::Warning,
-                u8"Не удалось сохранить файл разметки"
+                tr("Не удалось сохранить файл разметки")
             );
         }
 
@@ -6257,8 +6251,7 @@ bool MainWindow::removeAutoSaveFile(Document::Ptr doc, bool showError)
         messageBox(
             this,
             QMessageBox::Warning,
-            QString::fromUtf8(
-                u8"Не удалось удалить резервную копию:\n%1"
+            tr("Не удалось удалить резервную копию:\n%1"
             ).arg(filePath)
         );
     }
@@ -6274,7 +6267,7 @@ bool MainWindow::writeLabelMeJsonFile(Document::Ptr doc,
 
     if (!doc || !doc->scene || !doc->videoRect || doc->pixmap.isNull())
     {
-        error = u8"Изображение не загружено.";
+        error = tr("Изображение не загружено.");
         return false;
     }
 
@@ -6334,7 +6327,7 @@ bool MainWindow::writeLabelMeJsonFile(Document::Ptr doc,
 
             if (!std::isfinite(imagePoint.x()) || !std::isfinite(imagePoint.y()))
             {
-                error = u8"Фигура содержит некорректные координаты.";
+                error = tr("Фигура содержит некорректные координаты.");
                 return false;
             }
 
@@ -6374,7 +6367,7 @@ bool MainWindow::writeLabelMeJsonFile(Document::Ptr doc,
     if (!imageBuffer.open(QIODevice::WriteOnly)
         || !doc->pixmap.save(&imageBuffer, imageFormat, useJpeg ? 75 : -1))
     {
-        error = u8"Не удалось подготовить изображение для экспорта.";
+        error = tr("Не удалось подготовить изображение для экспорта.");
         return false;
     }
 
@@ -6492,15 +6485,15 @@ void MainWindow::applyAutoSaveSettings()
         // При изменении интервала сохраняем последний результат на метке
         if (!wasEnabled)
         {
-            _autoSaveLabel->setText(u8"Автосохранение: вкл.");
+            _autoSaveLabel->setText(tr("Автосохранение: вкл."));
             _autoSaveLabel->setToolTip(
-                u8"Автоматическое сохранение еще не выполнялось"
+                tr("Автоматическое сохранение еще не выполнялось")
             );
         }
     }
     else
     {
-        _autoSaveLabel->setText(u8"Автосохранение: выкл.");
+        _autoSaveLabel->setText(tr("Автосохранение: выкл."));
         _autoSaveLabel->setToolTip(QString());
     }
 }
@@ -6575,9 +6568,8 @@ void MainWindow::autoSaveDocuments()
 
     if (!failedFiles.isEmpty())
     {
-        _autoSaveLabel->setText(u8"Автосохранение: ошибка");
-        _autoSaveLabel->setToolTip(
-            QString::fromUtf8(u8"Не удалось записать резервные копии:\n%1")
+        _autoSaveLabel->setText(tr("Автосохранение: ошибка"));
+        _autoSaveLabel->setToolTip(tr("Не удалось записать резервные копии:\n%1")
                 .arg(failedFiles.join("\n"))
         );
 
@@ -6590,12 +6582,12 @@ void MainWindow::autoSaveDocuments()
 
     // Показываем, в какое время было автосохранение
     // _autoSaveLabel->setText(
-    //     QString::fromUtf8(u8"Автосохранение: %1")
+    //     QString::fromUtf8(tr("Автосохранение: %1"))
     //         .arg(QTime::currentTime().toString("HH:mm:ss"))
     // );
 
     // _autoSaveLabel->setToolTip(
-    //     QString::fromUtf8(u8"Записаны резервные копии:\n%1")
+    //     QString::fromUtf8(tr("Записаны резервные копии:\n%1"))
     //         .arg(savedFiles.join("\n"))
     // );
 }
@@ -7285,7 +7277,7 @@ bool MainWindow::loadClassesFromFile(const QString& filePath)
             messageBox(
                 this,
                 QMessageBox::Warning,
-                u8"Ошибка при чтении базового файла с классами!"
+                tr("Ошибка при чтении базового файла с классами!")
             );
             return false;
         }
@@ -7294,8 +7286,8 @@ bool MainWindow::loadClassesFromFile(const QString& filePath)
             messageBox(
                 this,
                 QMessageBox::Warning,
-                u8"Ошибка при сохранении в базовый файл с классами!  "
-                u8"Более подробную информацию смотри в .log файле"
+                tr("Ошибка при сохранении в базовый файл с классами!  "
+                   "Более подробную информацию смотри в .log файле")
             );
             return false;
         }
@@ -7307,8 +7299,8 @@ bool MainWindow::loadClassesFromFile(const QString& filePath)
             messageBox(
                 this,
                 QMessageBox::Warning,
-                u8"Ошибка при чтении файла с классами!  "
-                u8"Более подробную информацию смотри в .log файле"
+                tr("Ошибка при чтении файла с классами!  "
+                   "Более подробную информацию смотри в .log файле")
             );
             return false;
         }
@@ -7361,7 +7353,7 @@ bool MainWindow::loadClassesFromFile(const QString& filePath)
             messageBox(
                 this,
                 QMessageBox::Warning,
-                u8"Нет секции классов"
+                tr("Нет секции классов")
             );
             return false;
         }
@@ -7700,8 +7692,8 @@ void MainWindow::updateCoordinateList()
 
             const QPointF center = point->center();
 
-            addLine(u8"Точка");
-            addLine(QString(u8"Центр: (%1; %2)")
+            addLine(tr("Точка"));
+            addLine(QString(tr("Центр: (%1; %2)"))
                            .arg(round2(center.x()))
                            .arg(round2(center.y())));
         }
@@ -7720,21 +7712,21 @@ void MainWindow::updateCoordinateList()
             const qreal width  = r.width();
             const qreal height = r.height();
 
-            addLine(u8"Прямоугольник");
-            addLine(QString(u8"TL точка: (%1; %2)")
+            addLine(tr("Прямоугольник"));
+            addLine(QString(tr("TL точка: (%1; %2)"))
                            .arg(round2(topLeft.x()))
                            .arg(round2(topLeft.y())));
 
-            addLine(QString(u8"BR точка: (%1; %2)")
+            addLine(QString(tr("BR точка: (%1; %2)"))
                            .arg(round2(bottomRight.x()))
                            .arg(round2(bottomRight.y())));
 
-            addLine(QString(u8"Центр: (%1; %2)")
+            addLine(QString(tr("Центр: (%1; %2)"))
                            .arg(round2(center.x()))
                            .arg(round2(center.y())));
 
-            addLine(QString(u8"Ширина: %1").arg(round2(width)));
-            addLine(QString(u8"Высота: %1").arg(round2(height)));
+            addLine(QString(tr("Ширина: %1")).arg(round2(width)));
+            addLine(QString(tr("Высота: %1")).arg(round2(height)));
         }
         else if (qgraph::Polyline* polyline = dynamic_cast<qgraph::Polyline*>(item))
         {
@@ -7753,21 +7745,21 @@ void MainWindow::updateCoordinateList()
             const qreal width  = bottomRight.x() - topLeft.x();
             const qreal height = bottomRight.y() - topLeft.y();
 
-            addLine(u8"Полилиния");
-            addLine(QString(u8"TL точка: (%1; %2)")
+            addLine(tr("Полилиния"));
+            addLine(QString(tr("TL точка: (%1; %2)"))
                            .arg(round2(topLeft.x()))
                            .arg(round2(topLeft.y())));
 
-            addLine(QString(u8"BR точка: (%1; %2)")
+            addLine(QString(tr("BR точка: (%1; %2)"))
                            .arg(round2(bottomRight.x()))
                            .arg(round2(bottomRight.y())));
 
-            addLine(QString(u8"Центр: (%1; %2)")
+            addLine(QString(tr("Центр: (%1; %2)"))
                            .arg(round2(center.x()))
                            .arg(round2(center.y())));
 
-            addLine(QString(u8"Ширина: %1").arg(round2(width)));
-            addLine(QString(u8"Высота: %1").arg(round2(height)));
+            addLine(QString(tr("Ширина: %1")).arg(round2(width)));
+            addLine(QString(tr("Высота: %1")).arg(round2(height)));
         }
         else if (qgraph::Line* line = dynamic_cast<qgraph::Line*>(item))
         {
@@ -7787,21 +7779,21 @@ void MainWindow::updateCoordinateList()
             const qreal width  = bottomRight.x() - topLeft.x();
             const qreal height = bottomRight.y() - topLeft.y();
 
-            addLine(u8"Линия");
-            addLine(QString(u8"TL точка: (%1; %2)")
+            addLine(tr("Линия"));
+            addLine(QString(tr("TL точка: (%1; %2)"))
                            .arg(round2(topLeft.x()))
                            .arg(round2(topLeft.y())));
 
-            addLine(QString(u8"BR точка: (%1; %2)")
+            addLine(QString(tr("BR точка: (%1; %2)"))
                            .arg(round2(bottomRight.x()))
                            .arg(round2(bottomRight.y())));
 
-            addLine(QString(u8"Центр: (%1; %2)")
+            addLine(QString(tr("Центр: (%1; %2)"))
                            .arg(round2(center.x()))
                            .arg(round2(center.y())));
 
-            addLine(QString(u8"Ширина: %1").arg(round2(width)));
-            addLine(QString(u8"Высота: %1").arg(round2(height)));
+            addLine(QString(tr("Ширина: %1")).arg(round2(width)));
+            addLine(QString(tr("Высота: %1")).arg(round2(height)));
         }
         else if (qgraph::Circle* circle = dynamic_cast<qgraph::Circle*>(item))
         {
@@ -7820,21 +7812,21 @@ void MainWindow::updateCoordinateList()
             qreal width  = bottomRight.x() - topLeft.x();
             qreal height = bottomRight.y() - topLeft.y();
 
-            addLine(u8"Круг");
-            addLine(QString(u8"TL точка: (%1; %2)")
+            addLine(tr("Круг"));
+            addLine(QString(tr("TL точка: (%1; %2)"))
                            .arg(round2(topLeft.x()))
                            .arg(round2(topLeft.y())));
 
-            addLine(QString(u8"BR точка: (%1; %2)")
+            addLine(QString(tr("BR точка: (%1; %2)"))
                            .arg(round2(bottomRight.x()))
                            .arg(round2(bottomRight.y())));
 
-            addLine(QString(u8"Центр: (%1; %2)")
+            addLine(QString(tr("Центр: (%1; %2)"))
                            .arg(round2(center.x()))
                            .arg(round2(center.y())));
 
-            addLine(QString(u8"Ширина: %1").arg(round2(width)));
-            addLine(QString(u8"Высота: %1").arg(round2(height)));
+            addLine(QString(tr("Ширина: %1")).arg(round2(width)));
+            addLine(QString(tr("Высота: %1")).arg(round2(height)));
         }
     }
 }
@@ -7927,10 +7919,10 @@ void MainWindow::showPolygonListContextMenu(const QPoint& pos)
     QMenu menu;
 
     QAction* toggleVisibleAction = menu.addAction(
-        sceneItem->isVisible() ? u8"Скрыть разметку" : u8"Показать разметку"
+        sceneItem->isVisible() ? tr("Скрыть разметку") : tr("Показать разметку")
     );
 
-    QAction* deleteAction = menu.addAction(u8"Удалить (Del)");
+    QAction* deleteAction = menu.addAction(tr("Удалить (Del)"));
 
     QAction* chosen = menu.exec(ui->polygonList->viewport()->mapToGlobal(pos));
 
@@ -8391,7 +8383,7 @@ bool MainWindow::removeNodeAt(const QPointF& scenePos)
             data.pointIndex = pointIndex;
             data.point = point;
 
-            stack->push(new undo::NodeEdit(doc.get(), shape, data, u8"Удаление узла"));
+            stack->push(new undo::NodeEdit(doc.get(), shape, data, tr("Удаление узла")));
         }
 
         if (!doc->isModified)
@@ -8862,7 +8854,7 @@ void MainWindow::pushHandleEditCommandToStack()
             data.type = undo::Edit::Type::MovePoint;
             data.delta = delta;
             hasEditData = true;
-            description = u8"Перемещение точки";
+            description = tr("Перемещение точки");
         }
     }
     else if (qgraph::Polyline* polyline = dynamic_cast<qgraph::Polyline*>(_handleEditedItem))
@@ -8880,7 +8872,7 @@ void MainWindow::pushHandleEditCommandToStack()
                 data.pointIndex = _handleEditedIndex;
                 data.delta = delta;
                 hasEditData = true;
-                description = u8"Перемещение узла полилинии";
+                description = tr("Перемещение узла полилинии");
             }
         }
     }
@@ -8898,7 +8890,7 @@ void MainWindow::pushHandleEditCommandToStack()
                 data.pointIndex = _handleEditedIndex;
                 data.delta = delta;
                 hasEditData = true;
-                description = u8"Перемещение узла линии";
+                description = tr("Перемещение узла линии");
             }
         }
     }
@@ -8912,7 +8904,7 @@ void MainWindow::pushHandleEditCommandToStack()
             data.rectBefore = _handleRectBefore;
             data.rectAfter = rectAfter;
             hasEditData = true;
-            description = u8"Редактирование прямоугольника";
+            description = tr("Редактирование прямоугольника");
         }
     }
     else if (qgraph::Circle* circle = dynamic_cast<qgraph::Circle*>(_handleEditedItem))
@@ -8925,7 +8917,7 @@ void MainWindow::pushHandleEditCommandToStack()
             data.circleRadiusBefore = _handleCircleRadiusBefore;
             data.circleRadiusAfter = radiusAfter;
             hasEditData = true;
-            description = u8"Изменение радиуса круга";
+            description = tr("Изменение радиуса круга");
         }
     }
 
@@ -8933,7 +8925,7 @@ void MainWindow::pushHandleEditCommandToStack()
         return;
 
     if (description.isEmpty())
-        description = u8"Редактирование фигуры";
+        description = tr("Редактирование фигуры");
 
     if (Document::Ptr doc = currentDocument())
     {
@@ -10189,7 +10181,7 @@ void MainWindow::handleRectangleLmbClick(
         {
             stack->push(new undo::Create(doc.get(),
                                          rectangle,
-                                         u8"Добавлен прямоугольник"));
+                                         tr("Добавлен прямоугольник")));
         }
 
         doc->markModified();
@@ -10304,7 +10296,7 @@ void MainWindow::handleCircleLmbClick(const QPointF& scenePos)
     linkSceneItemToList(circle);
 
     if (QUndoStack* stack = activeUndoStack())
-        stack->push(new undo::Create(doc.get(), circle, u8"Добавление круга"));
+        stack->push(new undo::Create(doc.get(), circle, tr("Добавление круга")));
 
     doc->markModified();
     updateFileListDisplay(doc->filePath);
@@ -10572,7 +10564,7 @@ void MainWindow::startMergeLinesMode()
     _mergeLineAEndIdx = -1;
 
     if (statusBar())
-        statusBar()->showMessage(u8"Объединение линий: кликните по КОНЕЧНОЙ точке первой линии", 0);
+        statusBar()->showMessage(tr("Объединение линий: кликните по КОНЕЧНОЙ точке первой линии", 0));
 
     updateModeLabel();
 }
@@ -10584,7 +10576,7 @@ void MainWindow::cancelMergeLinesMode()
     _mergeLineAEndIdx = -1;
 
     if (statusBar())
-        statusBar()->showMessage(u8"Объединение линий отменено", 2000);
+        statusBar()->showMessage(tr("Объединение линий отменено"), 2000);
 
     updateModeLabel();
 }
@@ -10614,7 +10606,7 @@ bool MainWindow::handleMergeLinesClick(const QPointF& scenePos)
         _mergeLineAEndIdx = idx;
 
         if (statusBar())
-            statusBar()->showMessage(u8"Объединение линий: теперь кликните по КОНЕЧНОЙ точке второй линии", 0);
+            statusBar()->showMessage(tr("Объединение линий: теперь кликните по КОНЕЧНОЙ точке второй линии", 0));
 
         return true;
     }
@@ -10657,7 +10649,7 @@ bool MainWindow::performMergeLines(qgraph::Line* lineA, int indexA, qgraph::Line
         messageBox(
             this,
             QMessageBox::Warning,
-            QString(u8"Нельзя объединить линии разных классов:\n\"%1\" и \"%2\"").arg(labelA, labelB)
+            QString(tr("Нельзя объединить линии разных классов:\n\"%1\" и \"%2\"")).arg(labelA, labelB)
         );
         return false;
     }
@@ -10760,7 +10752,7 @@ bool MainWindow::performMergeLines(qgraph::Line* lineA, int indexA, qgraph::Line
     undo::LineTopology* command = new undo::LineTopology(doc.get(),
                                                          sourceLines,
                                                          data,
-                                                         u8"Объединить линии");
+                                                         tr("Объединить линии"));
 
     if (!command->isValid())
     {
@@ -10800,7 +10792,7 @@ bool MainWindow::performSplitLineByEdge(qgraph::Line* line, const QPointF& scene
         messageBox(
             this,
             QMessageBox::Warning,
-            u8"Нельзя разорвать линию: нужно минимум 4 точки"
+            tr("Нельзя разорвать линию: нужно минимум 4 точки")
         );
         return false;
     }
@@ -10847,8 +10839,8 @@ bool MainWindow::performSplitLineByEdge(qgraph::Line* line, const QPointF& scene
         messageBox(
             this,
             QMessageBox::Warning,
-            u8"Нельзя разорвать по этому ребру: получится линия из одной точки.  "
-            u8"Выберите внутреннее ребро"
+            tr("Нельзя разорвать по этому ребру: получится линия из одной точки.  "
+               "Выберите внутреннее ребро")
         );
         return false;
     }
@@ -10883,7 +10875,7 @@ bool MainWindow::performSplitLineByEdge(qgraph::Line* line, const QPointF& scene
     undo::LineTopology* command = new undo::LineTopology(doc.get(),
                                                          sourceLines,
                                                          data,
-                                                         u8"Разрыв линии");
+                                                         tr("Разрыв линии"));
 
     if (!command->isValid())
     {
@@ -10984,34 +10976,29 @@ void MainWindow::updateModeLabel()
     if (_drawingRuler || _isDrawingRuler)
     {
         _modeLabel->setText(_isDrawingRuler
-                            ? u8"Режим: линейка — ЛКМ поставить вторую точку"
-                            : u8"Режим: линейка — ЛКМ поставить первую точку");
+                            ? tr("Режим: линейка — ЛКМ поставить вторую точку")
+                            : tr("Режим: линейка — ЛКМ поставить первую точку"));
         return;
     }
     if (_drawingRectangle && !_zoomRectActive)
     {
         _modeLabel->setText(_currRectangle
-            ? QString::fromUtf8(
-                u8"Прямоугольник: выберите противоположный угол; ЛКМ — завершить; Shift — квадрат")
-            : QString::fromUtf8(
-                u8"Прямоугольник: выберите первый угол; ЛКМ — поставить угол"));
+            ? tr("Прямоугольник: выберите противоположный угол; ЛКМ — завершить; Shift — квадрат")
+            : tr("Прямоугольник: выберите первый угол; ЛКМ — поставить угол"));
 
         return;
     }
     if (_drawingCircle && !_zoomRectActive)
     {
         _modeLabel->setText(_currCircle
-            ? QString::fromUtf8(
-                u8"Круг: выберите точку на окружности; ЛКМ — задать радиус и завершить")
-            : QString::fromUtf8(
-                u8"Круг: выберите центр; ЛКМ — поставить центр"));
+            ? tr("Круг: выберите точку на окружности; ЛКМ — задать радиус и завершить")
+            : tr("Круг: выберите центр; ЛКМ — поставить центр"));
 
         return;
     }
     if (_drawingPoint && !_zoomRectActive)
     {
-        _modeLabel->setText(QString::fromUtf8(
-            u8"Точка: ЛКМ — поставить, затем выбрать класс"));
+        _modeLabel->setText(tr("Точка: ЛКМ — поставить, затем выбрать класс"));
 
         return;
     }
@@ -11024,48 +11011,48 @@ void MainWindow::updateModeLabel()
         || _drawingPolyline
         || _drawingPoint)
     {
-        QString tool = u8"фигура";
+        QString tool = tr("фигура");
         if (_isDrawingPolyline || _drawingPolyline)
-            tool = u8"полилиния";
+            tool = tr("полилиния");
         else if (_isDrawingLine || _drawingLine)
-            tool = u8"линия";
+            tool = tr("линия");
         else if (_isDrawingPoint || _drawingPoint)
-            tool = u8"точка";
+            tool = tr("точка");
 
-        _modeLabel->setText(QString(u8"Режим: рисование (%1)").arg(tool));
+        _modeLabel->setText(QString(tr("Режим: рисование (%1)")).arg(tool));
         return;
     }
     if (_zoomRectActive)
     {
-        _modeLabel->setText(u8"Режим: зум-область");
+        _modeLabel->setText(tr("Режим: зум-область"));
         return;
     }
     if (_mergeLinesMode)
     {
-        _modeLabel->setText(u8"Режим: соединение линий");
+        _modeLabel->setText(tr("Режим: соединение линий"));
         return;
     }
     // if (_shiftImageDragging)
     // {
-    //     _modeLabel->setText(u8"Режим: сдвиг изображения"));
+    //     _modeLabel->setText(tr("Режим: сдвиг изображения")));
     //     return;
     // }
     if (_isDraggingImage)
     {
-        _modeLabel->setText(u8"Режим: перемещение (изображение)");
+        _modeLabel->setText(tr("Режим: перемещение (изображение)"));
         return;
     }
     if (_handleDragging || _m_isDraggingHandle || _ghostActive)
     {
-        _modeLabel->setText(u8"Режим: редактирование");
+        _modeLabel->setText(tr("Режим: редактирование"));
         return;
     }
     if (_resumeEditing)
     {
-        _modeLabel->setText(u8"Режим: продолжение");
+        _modeLabel->setText(tr("Режим: продолжение"));
         return;
     }
-    _modeLabel->setText(u8"Режим: просмотр");
+    _modeLabel->setText(tr("Режим: просмотр"));
 }
 
 void MainWindow::updateSegmentPreview(GraphicsView* graphView, const QPoint& viewPos)
@@ -11191,7 +11178,7 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
                                     stack->push(new undo::FinishDrawing(doc.get(),
                                                                         _polyline,
                                                                         undo::FinishDrawing::Type::Polyline,
-                                                                        u8"Добавление полилинии"));
+                                                                        tr("Добавление полилинии")));
                                 }
 
                                 if (!doc->isModified)
@@ -11247,7 +11234,7 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
                             stack->push(new undo::ResumeEdit(doc.get(),
                                                              _polyline,
                                                              data,
-                                                             u8"Завершение продолжения полилинии"));
+                                                             tr("Завершение продолжения полилинии")));
                         }
 
                         if (!doc->isModified)
@@ -11277,7 +11264,7 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
             {
                 stack->push(new undo::Create(doc.get(),
                                              createdPolyline,
-                                             u8"Узел полилинии"));
+                                             tr("Узел полилинии")));
             }
 
             _polyline = createdPolyline;
@@ -11353,7 +11340,7 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
                 stack->push(new undo::NodeEdit(doc.get(),
                                                _polyline,
                                                data,
-                                               u8"Узел полилинии"));
+                                               tr("Узел полилинии")));
             }
 
             if (doc && !doc->isModified)
@@ -11390,7 +11377,7 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
                     stack->push(new undo::NodeEdit(doc.get(),
                                                    activePolyline,
                                                    data,
-                                                   u8"Узел полилинии"));
+                                                   tr("Узел полилинии")));
                 }
 
                 _polyline = activePolyline;
@@ -11511,7 +11498,7 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
                                     stack->push(new undo::FinishDrawing(doc.get(),
                                                                         _line,
                                                                         undo::FinishDrawing::Type::Line,
-                                                                        u8"Добавление линии"));
+                                                                        tr("Добавление линии")));
                                 }
 
                                 if (!doc->isModified)
@@ -11567,7 +11554,7 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
                             stack->push(new undo::ResumeEdit(doc.get(),
                                                              _line,
                                                              data,
-                                                             u8"Завершение продолжения линии"));
+                                                             tr("Завершение продолжения линии")));
                         }
 
                         if (!doc->isModified)
@@ -11596,7 +11583,7 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
             {
                 stack->push(new undo::Create(doc.get(),
                                              createdLine,
-                                             u8"Узел линии"));
+                                             tr("Узел линии")));
             }
             _line = createdLine;
 
@@ -11644,7 +11631,7 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
                 stack->push(new undo::NodeEdit(doc.get(),
                                                _line,
                                                data,
-                                               u8"Узел линии"));
+                                               tr("Узел линии")));
             }
 
             if (doc && !doc->isModified)
@@ -11680,7 +11667,7 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
                     stack->push(new undo::NodeEdit(doc.get(),
                                                    activeLine,
                                                    data,
-                                                   u8"Узел линии"));
+                                                   tr("Узел линии")));
                 }
 
                 _line = activeLine;
@@ -11758,7 +11745,7 @@ void MainWindow::moveCurrentShapeInList(int direction)
                                     sceneItem,
                                     fromRow,
                                     toRow,
-                                    u8"Перемещение фигуры в списке"));
+                                    tr("Перемещение фигуры в списке")));
 
     refreshShapeListOrderRole();
 

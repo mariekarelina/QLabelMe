@@ -19,7 +19,7 @@ UserGuide::UserGuide(QWidget* parent)
 {
     ui->setupUi(this);
 
-    setWindowTitle(u8"Руководство пользователя QLabelMe");
+    setWindowTitle(tr("Руководство пользователя QLabelMe"));
     setAttribute(Qt::WA_DeleteOnClose);
 
     loadGeometry();
@@ -41,7 +41,7 @@ UserGuide::UserGuide(QWidget* parent)
 
     connect(ui->buttonBox, &QDialogButtonBox::rejected,
         this, &UserGuide::reject);
-    ui->buttonBox->button(QDialogButtonBox::Close)->setText(u8"Закрыть");
+    ui->buttonBox->button(QDialogButtonBox::Close)->setText(tr("Закрыть"));
 }
 
 UserGuide::~UserGuide()
@@ -74,20 +74,20 @@ void UserGuide::buildContents()
         return it;
     };
 
-    addItem(u8"Интерфейс программы", "ui");
-    addItem(u8"Открытие и просмотр изображений", "images");
-    addItem(u8"Создание разметки", "create");
-    addItem(u8"Выделение и редактирование", "edit");
-    addItem(u8"Узлы и операции с линиями", "nodes");
-    addItem(u8"Классы объектов", "classes");
-    addItem(u8"Нумерация и рамки", "numbering");
-    addItem(u8"Копирование и история действий", "clipboard");
-    addItem(u8"Сохранение разметки", "save");
-    addItem(u8"Автосохранение", "autosave");
-    addItem(u8"Линейка", "ruler");
-    addItem(u8"Настройки", "settings");
-    addItem(u8"Горячие клавиши", "shortcuts");
-    addItem(u8"Управление мышью", "mouse");
+    addItem(tr("Интерфейс программы"), "ui");
+    addItem(tr("Открытие и просмотр изображений"), "images");
+    addItem(tr("Создание разметки"), "create");
+    addItem(tr("Выделение и редактирование"), "edit");
+    addItem(tr("Узлы и операции с линиями"), "nodes");
+    addItem(tr("Классы объектов"), "classes");
+    addItem(tr("Нумерация и рамки"), "numbering");
+    addItem(tr("Копирование и история действий"), "clipboard");
+    addItem(tr("Сохранение разметки"), "save");
+    addItem(tr("Автосохранение"), "autosave");
+    addItem(tr("Линейка"), "ruler");
+    addItem(tr("Настройки"), "settings");
+    addItem(tr("Горячие клавиши"), "shortcuts");
+    addItem(tr("Управление мышью"), "mouse");
 
     ui->treeContents->expandAll();
     ui->treeContents->setCurrentItem(ui->treeContents->topLevelItem(0));
@@ -146,20 +146,20 @@ void UserGuide::showPage(const QString& key)
     const QString markdown = in.readAll();
 
     const QMap<QString, QString> sectionTitles = {
-        {"ui", u8"Интерфейс программы"},
-        {"images", u8"Открытие и просмотр изображений"},
-        {"create", u8"Создание разметки"},
-        {"edit", u8"Выделение и редактирование"},
-        {"nodes", u8"Узлы и операции с линиями"},
-        {"classes", u8"Классы объектов"},
-        {"numbering", u8"Нумерация и рамки"},
-        {"clipboard", u8"Копирование и история действий"},
-        {"save", u8"Сохранение разметки"},
-        {"autosave", u8"Автосохранение"},
-        {"ruler", u8"Линейка"},
-        {"settings", u8"Настройки"},
-        {"shortcuts", u8"Горячие клавиши"},
-        {"mouse", u8"Управление мышью"},
+        {"ui", tr("Интерфейс программы")},
+        {"images", tr("Открытие и просмотр изображений")},
+        {"create", tr("Создание разметки")},
+        {"edit", tr("Выделение и редактирование")},
+        {"nodes", tr("Узлы и операции с линиями")},
+        {"classes", tr("Классы объектов")},
+        {"numbering", tr("Нумерация и рамки")},
+        {"clipboard", tr("Копирование и история действий")},
+        {"save", tr("Сохранение разметки")},
+        {"autosave", tr("Автосохранение")},
+        {"ruler", tr("Линейка")},
+        {"settings", tr("Настройки")},
+        {"shortcuts", tr("Горячие клавиши")},
+        {"mouse", tr("Управление мышью")},
     };
 
     const QString title = sectionTitles.value(key);

@@ -1,4 +1,5 @@
 import qbs
+import qbs.Xml
 import qbs.File
 import qbs.FileInfo
 import QbsUtl
@@ -101,16 +102,55 @@ import QbsUtl
             "qlabelme_ru.ts"
         ]
     }
-    // Сгенерированные .qm подаем на вход механизму ресурсов
-    Group {
-        fileTagsFilter: ["qm"]
-        fileTags: ["qt.core.resource_data"]
-    }
+    // // Сгенерированные .qm подаем на вход механизму ресурсов
+    // Group {
+    //     fileTagsFilter: ["qm"]
+    //     fileTags: ["qt.core.resource_data"]
+    // }
 
-    // Настройки ресурса
-    Qt.core.resourceSourceBase: Qt.core.qmDir
-    Qt.core.resourcePrefix: "/translations"
-    Qt.core.resourceFileBaseName: "translations"
+    // // Настройки ресурса
+    // Qt.core.resourceSourceBase: Qt.core.qmDir
+    // Qt.core.resourcePrefix: "/translations"
+    // Qt.core.resourceFileBaseName: "translations"
+    // Формируем ресурс из переводов, созданных lrelease.
+    Rule {
+        multiplex: true
+        inputs: ["qm"]
+
+        Artifact {
+            filePath: "translations.qrc"
+            fileTags: ["qrc"]
+        }
+
+        prepare: {
+            var cmd = new JavaScriptCommand();
+            cmd.description = "generating translation resources";
+            cmd.sourceCode = function() {
+                var doc = new Xml.DomDocument("RCC");
+
+                var root = doc.createElement("RCC");
+                doc.appendChild(root);
+
+                var resource = doc.createElement("qresource");
+                resource.setAttribute("prefix", "/translations");
+                root.appendChild(resource);
+
+                var translations = inputs["qm"];
+
+                for (var i = 0; i < translations.length; ++i) {
+                    var translation = translations[i];
+                    var file = doc.createElement("file");
+                    file.setAttribute("alias", translation.fileName);
+                    file.appendChild(
+                        doc.createTextNode(translation.filePath));
+                    resource.appendChild(file);
+                }
+
+                doc.save(output.filePath, 4);
+            };
+            return [cmd];
+        }
+    }
 
     cpp.dynamicLibraries: [
         "pthread",

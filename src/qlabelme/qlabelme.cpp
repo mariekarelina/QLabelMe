@@ -188,8 +188,8 @@ int main(int argc, char *argv[])
         QTranslator applicationTranslator;
 
         const QString translationPath =
-            QDir(QCoreApplication::applicationDirPath())
-                .filePath(QStringLiteral("qlabelme_%1.qm").arg(interfaceLanguage));
+            QStringLiteral(":/translations/qlabelme_%1.qm")
+                .arg(interfaceLanguage);
 
         log_info << "Interface language: " << interfaceLanguage;
         log_info << "Translation path: " << translationPath;
@@ -207,6 +207,16 @@ int main(int argc, char *argv[])
 
             log_info << "Translation installed: " << translationInstalled;
         }
+
+        qInfo().noquote() << "Interface language:" << interfaceLanguage;
+        qInfo().noquote() << "Translation path:" << translationPath;
+        qInfo() << "Translation exists:" << QFile::exists(translationPath);
+        qInfo() << "Translation loaded:" << translationLoaded;
+        qInfo() << "Translation resources:"
+                << QDir(QStringLiteral(":/translations")).entryList(QDir::Files);
+        qInfo().noquote() << "Translation test:"
+                         << QCoreApplication::translate("MainWindow", "Файл");
+
         appl.setApplicationName(APPLICATION_NAME);
         //appl.setApplicationDisplayName(APPLICATION_NAME);
         appl.setApplicationVersion(VERSION_PROJECT);

@@ -27,7 +27,7 @@ AboutProgram::AboutProgram(QWidget* parent)
 
     loadGeometry();
 
-    ui->titleLabel->setText(u8"<b>QLabelMe</b>");
+    ui->titleLabel->setText("<b>QLabelMe</b>");
 
     ui->versionLabel->setText(
         tr("version_qlabelme")

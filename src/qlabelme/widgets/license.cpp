@@ -48,7 +48,7 @@ License::License(QWidget* parent)
     cursor.movePosition(QTextCursor::Start);
     ui->licenseBrowser->setTextCursor(cursor);
 
-    ui->buttonBox->button(QDialogButtonBox::Close)->setText(tr(u8"Закрыть"));
+    ui->buttonBox->button(QDialogButtonBox::Close)->setText(tr("Закрыть"));
 
     connect(ui->buttonBox, &QDialogButtonBox::rejected,
             this, &License::reject);
