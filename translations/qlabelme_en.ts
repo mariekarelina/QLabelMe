@@ -555,6 +555,7 @@
     </message>
     <message>
         <location filename="../src/qlabelme/widgets/main_window.cpp" line="226"/>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10559"/>
         <source>Размер изображения: —</source>
         <translation>Image size: —</translation>
     </message>
@@ -562,6 +563,11 @@
         <location filename="../src/qlabelme/widgets/main_window.cpp" line="232"/>
         <source>Режим: просмотр</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/qlabelme/widgets/main_window.cpp" line="10563"/>
+        <source>Размер изображения: %1 × %2</source>
+        <translation>Image size: %1 × %2</translation>
     </message>
 </context>
 <context>

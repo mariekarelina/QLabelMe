@@ -1,4 +1,6 @@
 import qbs
+import qbs.File
+import qbs.FileInfo
 import QbsUtl
 
  Product {
@@ -6,9 +8,8 @@ import QbsUtl
     targetName: "qlabelme"
     condition: true
 
-    type: ["application", "qm"]
+    type: ["application"]
     destinationDirectory: "./bin"
-    Qt.core.qmDir: project.buildDirectory + "/bin"
 
     Depends { name: "cpp" }
     Depends { name: "PProto" }
@@ -100,6 +101,16 @@ import QbsUtl
             "qlabelme_ru.ts"
         ]
     }
+    // Сгенерированные .qm подаем на вход механизму ресурсов
+    Group {
+        fileTagsFilter: ["qm"]
+        fileTags: ["qt.core.resource_data"]
+    }
+
+    // Настройки ресурса
+    Qt.core.resourceSourceBase: Qt.core.qmDir
+    Qt.core.resourcePrefix: "/translations"
+    Qt.core.resourceFileBaseName: "translations"
 
     cpp.dynamicLibraries: [
         "pthread",

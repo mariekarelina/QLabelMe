@@ -10556,11 +10556,11 @@ void MainWindow::updateImageSizeLabel(const QSize& size)
 
     if (!size.isValid())
     {
-        _imageSizeLabel->setText(u8"Размер изображения: —");
+        _imageSizeLabel->setText(tr("Размер изображения: —"));
         return;
     }
 
-    _imageSizeLabel->setText(QString(u8"Размер изображения: %1 × %2")
+    _imageSizeLabel->setText(QString(tr("Размер изображения: %1 × %2"))
                             .arg(size.width())
                             .arg(size.height()));
 }
