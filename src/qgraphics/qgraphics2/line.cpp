@@ -1,15 +1,17 @@
 #include "line.h"
-#include <QPainter>
+#include "video_rect.h"
+
 #include <QPen>
-#include <QKeyEvent>
 #include <QRectF>
+#include <QCursor>
+#include <QVariant>
+#include <QPainter>
+#include <QKeyEvent>
+#include <QMetaObject>
+#include <QGraphicsView>
+#include <QPainterPathStroker>
 #include <QGraphicsSceneMouseEvent>
 #include <QStyleOptionGraphicsItem>
-#include <QPainterPathStroker>
-#include <QCursor>
-#include <QGraphicsView>
-#include <QMetaObject>
-#include <QVariant>
 
 namespace qgraph {
 
@@ -938,7 +940,31 @@ QPainterPath Line::shape() const
 
 void Line::dragCircleMove(DragCircle* circle)
 {
-    Q_UNUSED(circle);
+    if (!circle || !_circles.contains(circle))
+        return;
+
+    qgraph::Shape::HandleBlocker guard(this);
+
+    if (scene())
+    {
+        for (QGraphicsItem* item : scene()->items())
+        {
+            VideoRect* image = dynamic_cast<VideoRect*>(item);
+
+            if (!image || image->pixmap().isNull())
+                continue;
+
+            const QRectF imageRect = image->sceneBoundingRect();
+            const QPointF scenePos = circle->scenePos();
+
+            const QPointF boundedPos(
+                qBound(imageRect.left(), scenePos.x(), imageRect.right()),
+                qBound(imageRect.top(), scenePos.y(), imageRect.bottom()));
+
+            circle->setPos(mapFromScene(boundedPos));
+            break;
+        }
+    }
     updatePath(); // Обновляем путь при любом перемещении
     updatePointNumbers();
 }

@@ -1,10 +1,12 @@
 #include "rectangle.h"
+#include "video_rect.h"
 #include "drag_circle.h"
+
 #include <QtGui>
 #include <QMenu>
+#include <QVariant>
 #include <QMetaObject>
 #include <QGraphicsView>
-#include <QVariant>
 
 namespace qgraph {
 
@@ -95,7 +97,31 @@ void Rectangle::setFrameScale(float newScale)
 
 void Rectangle::dragCircleMove(DragCircle* circle)
 {
+    if (!circle)
+        return;
+
     qgraph::Shape::HandleBlocker guard(this);
+
+    if (scene())
+    {
+        for (QGraphicsItem* item : scene()->items())
+        {
+            VideoRect* image = dynamic_cast<VideoRect*>(item);
+
+            if (!image || image->pixmap().isNull())
+                continue;
+
+            const QRectF imageRect = image->sceneBoundingRect();
+            const QPointF scenePoint = mapToScene(circle->pos());
+
+            const QPointF boundedPoint(
+                qBound(imageRect.left(), scenePoint.x(), imageRect.right()),
+                qBound(imageRect.top(), scenePoint.y(), imageRect.bottom()));
+
+            circle->setPos(mapFromScene(boundedPoint));
+            break;
+        }
+    }
     QRectF r = rect();
 
     if (_circleTL == circle)
@@ -219,13 +245,12 @@ void Rectangle::dragCircleRelease(DragCircle* circle)
 
 QRectF Rectangle::realSceneRect() const
 {
-    float s = frameScale();
-    QRectF r;
-    r.setLeft(pos().x() / s);
-    r.setTop (pos().y() / s);
-    r.setWidth (rect().width()  / s);
-    r.setHeight(rect().height() / s);
-    return r;
+    const qreal scale = frameScale();
+    const QRectF sceneRect = mapRectToScene(rect());
+
+    return QRectF(
+        sceneRect.topLeft() / scale,
+        sceneRect.size() / scale);
 }
 
 void Rectangle::setRealSceneRect(const QRectF& r)

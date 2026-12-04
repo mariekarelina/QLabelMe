@@ -312,6 +312,8 @@ private:
     bool discardDrawingUndoCommands(const QGraphicsItem* shape);
     void cancelNewLinePolylineDrawing();
 
+    // Границы изображения в координатах сцены
+    QRectF imageSceneRect() const;
     // Прямоугольник по 2-м маркерам
     QRectF rectangleRectForDrawing(
         const QPointF& scenePos, Qt::KeyboardModifiers modifiers) const;
@@ -322,6 +324,8 @@ private:
         const QPointF& scenePos, Qt::KeyboardModifiers modifiers);
     void cancelRectangleMode();
 
+    qreal circleRadiusForDrawing(
+        const QPointF& center, const QPointF& scenePos) const;
     // Круг по 2-м маркерам
     void updateCirclePreview(const QPointF& scenePos);
     void cancelCircleMode();

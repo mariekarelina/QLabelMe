@@ -1,19 +1,21 @@
 #include "point.h"
 #include "drag_circle.h"
+#include "video_rect.h"
+
+#include <QPen>
 #include <QtGui>
 #include <QMenu>
-#include <QGraphicsSceneHoverEvent>
-#include <QGraphicsSceneMouseEvent>
+#include <QBrush>
+#include <QStyle>
+#include <QObject>
+#include <QVariant>
+#include <QMetaObject>
 #include <QGraphicsScene>
 #include <QGraphicsView>
-#include <QPen>
-#include <QBrush>
-#include <QObject>
-#include <QStyle>
-#include <QMetaObject>
-#include <QVariant>
-#include <QGraphicsSceneContextMenuEvent>
+#include <QGraphicsSceneHoverEvent>
+#include <QGraphicsSceneMouseEvent>
 #include <QStyleOptionGraphicsItem>
+#include <QGraphicsSceneContextMenuEvent>
 
 namespace qgraph {
 
@@ -83,16 +85,37 @@ void Point::setFrameScale(float newScale)
 
 void Point::dragCircleMove(DragCircle* circle)
 {
+    if (!circle || circle != _handle)
+        return;
+
     qgraph::Shape::HandleBlocker guard(this);
 
-    if (circle != _handle) return;
+    QPointF newScenePos = circle->scenePos();
 
-    // Для точки центр = позиция ручки в сцене
-    const QPointF newScenePos = _handle->mapToScene(QPointF(0,0));
-    setPos(newScenePos);
+    if (scene())
+    {
+        for (QGraphicsItem* item : scene()->items())
+        {
+            VideoRect* image = dynamic_cast<VideoRect*>(item);
+
+            if (!image || image->pixmap().isNull())
+                continue;
+
+            const QRectF imageRect = image->sceneBoundingRect();
+
+            newScenePos.setX(qBound(
+                imageRect.left(), newScenePos.x(), imageRect.right()));
+
+            newScenePos.setY(qBound(
+                imageRect.top(), newScenePos.y(), imageRect.bottom()));
+
+            break;
+        }
+    }
+
+    setCenter(newScenePos);
     updateHandlePosition();
 }
-
 void Point::dragCircleRelease(DragCircle*)
 {
     showDotIfIdle();

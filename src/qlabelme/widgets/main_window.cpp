@@ -1011,10 +1011,18 @@ void MainWindow::graphicsView_mousePressEvent(QMouseEvent* mouseEvent, GraphicsV
     }
     else if (_drawingPoint)
     {
+        const QPointF sceneP = graphView->mapToScene(mouseEvent->pos());
+        const QRectF imageRect = imageSceneRect();
+
+        if (imageRect.isEmpty() || !imageRect.contains(sceneP))
+        {
+            mouseEvent->accept();
+            return;
+        }
+
         _isInDrawingMode = true;
         setSceneItemsMovable(false);
         updateModeLabel();
-        const QPointF sceneP = graphView->mapToScene(mouseEvent->pos());
 
         _currPoint = new qgraph::Point(scene);
         ensureUid(_currPoint);
@@ -1221,6 +1229,93 @@ void MainWindow::graphicsView_mouseMoveEvent(QMouseEvent* mouseEvent, GraphicsVi
             }
 
             const int count = qMin(_movingItems.size(), _moveGroupInitialPos.size());
+
+            const QRectF imageRect = imageSceneRect();
+
+            QRectF initialBounds;
+            bool hasBounds = false;
+
+            for (int i = 0; i < count; ++i)
+            {
+                QGraphicsItem* item = _movingItems[i];
+
+                if (!item)
+                    continue;
+
+                QRectF bounds;
+
+                if (qgraph::Rectangle* rectangle =
+                        dynamic_cast<qgraph::Rectangle*>(item))
+                {
+                    bounds =
+                        rectangle->mapRectToScene(rectangle->rect());
+                }
+                else if (qgraph::Point* point =
+                             dynamic_cast<qgraph::Point*>(item))
+                {
+                    const QPointF center = point->center();
+                    bounds = QRectF(center, center);
+                }
+                else if (qgraph::Circle* circle =
+                             dynamic_cast<qgraph::Circle*>(item))
+                {
+                    bounds = circle->mapRectToScene(circle->rect());
+                }
+                else if (qgraph::Line* line =
+                             dynamic_cast<qgraph::Line*>(item))
+                {
+                    bounds =
+                        line->mapRectToScene(line->path().boundingRect());
+                }
+                else if (qgraph::Polyline* polyline =
+                             dynamic_cast<qgraph::Polyline*>(item))
+                {
+                    bounds = polyline->mapRectToScene(
+                        polyline->path().boundingRect());
+                }
+                else
+                {
+                    continue;
+                }
+                bounds.translate(
+                    _moveGroupInitialPos[i] - item->scenePos());
+
+                if (!hasBounds)
+                {
+                    initialBounds = bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    // Учитываем и точки с нулевыми размерами.
+                    initialBounds.setCoords(
+                        qMin(initialBounds.left(), bounds.left()),
+                        qMin(initialBounds.top(), bounds.top()),
+                        qMax(initialBounds.right(), bounds.right()),
+                        qMax(initialBounds.bottom(), bounds.bottom()));
+                }
+            }
+
+            if (hasBounds && !imageRect.isEmpty())
+            {
+                const qreal minDx =
+                    imageRect.left() - initialBounds.left();
+                const qreal maxDx =
+                    imageRect.right() - initialBounds.right();
+
+                const qreal minDy =
+                    imageRect.top() - initialBounds.top();
+                const qreal maxDy =
+                    imageRect.bottom() - initialBounds.bottom();
+
+                shift.setX(minDx <= maxDx
+                    ? qBound(minDx, shift.x(), maxDx)
+                    : 0.0);
+
+                shift.setY(minDy <= maxDy
+                    ? qBound(minDy, shift.y(), maxDy)
+                    : 0.0);
+            }
 
             for (int i = 0; i < count; ++i)
             {
@@ -8505,22 +8600,44 @@ void MainWindow::ensureGhostAllocated()
 
 void MainWindow::moveGhostTo(const QPointF& scenePos)
 {
-    if (!_ghostActive || !_ghostTarget) return;
-
-    // Двигаем «призрака» центром под курсор
-    _ghostHandle->setPos(scenePos - _ghostHandle->rect().center());
+    if (!_ghostActive || !_ghostTarget || !_ghostHandle)
+        return;
 
     QGraphicsItem* parent = _ghostTarget->parentItem();
-    const QPointF sceneTopLeft = scenePos - _ghostTarget->rect().center();
-    const QPointF newLocalTopLeft = parent ? parent->mapFromScene(sceneTopLeft) : sceneTopLeft;
 
-    if (_ghostHandle && _ghostHandle->isVisible())
+    const QPointF localCenter = parent
+        ? parent->mapFromScene(scenePos)
+        : scenePos;
+
+    const QPointF targetPos =
+        localCenter - _ghostTarget->rect().center();
+
+    if (qgraph::Shape* shape = dynamic_cast<qgraph::Shape*>(parent))
     {
-        if (_ghostActive)
-            setGhostStyleHover();
+        {
+            qgraph::Shape::HandleBlocker blocker(shape);
+            _ghostTarget->setPos(targetPos);
+        }
+
+        shape->dragCircleMove(_ghostTarget);
     }
-    _ghostTarget->setPos(newLocalTopLeft); // это триггерит itemChange() -> dragCircleMove()
+    else
+    {
+        _ghostTarget->setPos(targetPos);
+    }
+
+    if (_ghostHandle->isVisible())
+        setGhostStyleHover();
+
+    // Призрак показывает фактическое положение ручки
+    const QPointF actualCenter =
+        _ghostTarget->mapToScene(_ghostTarget->rect().center());
+
+    _ghostHandle->setPos(
+        actualCenter - _ghostHandle->rect().center());
+
     _handleDragHadChanges = true;
+    updateAllPointNumbers();
     updateCoordinateList();
 }
 
@@ -8957,7 +9074,19 @@ void MainWindow::updateHandleDrag(const QPointF& scenePos)
                             ? parent->mapFromScene(scenePos - _m_pressLocalOffset)
                             : (scenePos - _m_pressLocalOffset);
 
-    _m_dragHandle->setPos(parentPos);
+    if (qgraph::Shape* shape = dynamic_cast<qgraph::Shape*>(parent))
+    {
+        {
+            qgraph::Shape::HandleBlocker blocker(shape);
+            _m_dragHandle->setPos(parentPos);
+        }
+
+        shape->dragCircleMove(_m_dragHandle);
+    }
+    else
+    {
+        _m_dragHandle->setPos(parentPos);
+    }
 
     emit _m_dragHandle->dragCircleMove(_m_dragHandle->index(),
                                        _m_dragHandle->scenePos());
@@ -10091,17 +10220,45 @@ void MainWindow::cancelNewLinePolylineDrawing()
     });
 }
 
+QRectF MainWindow::imageSceneRect() const
+{
+    const Document::Ptr doc = currentDocument();
+
+    if (!doc || !doc->videoRect || doc->videoRect->pixmap().isNull())
+        return QRectF();
+
+    return doc->videoRect->sceneBoundingRect();
+}
+
 QRectF MainWindow::rectangleRectForDrawing(
     const QPointF& scenePos, Qt::KeyboardModifiers modifiers) const
 {
-    QPointF endPoint = scenePos;
+    const QRectF imageRect = imageSceneRect();
+
+    if (imageRect.isEmpty())
+        return QRectF();
+
+    QPointF endPoint(
+        qBound(imageRect.left(), scenePos.x(), imageRect.right()),
+        qBound(imageRect.top(), scenePos.y(), imageRect.bottom()));
 
     if (modifiers & Qt::ShiftModifier)
     {
-        const QPointF delta = scenePos - _rectangleStartPoint;
-        const qreal side = qMax(qAbs(delta.x()), qAbs(delta.y()));
+        const QPointF delta = endPoint - _rectangleStartPoint;
 
-        // Сохраняем направление относительно первого угла.
+        const qreal availableWidth = delta.x() < 0.0
+            ? _rectangleStartPoint.x() - imageRect.left()
+            : imageRect.right() - _rectangleStartPoint.x();
+
+        const qreal availableHeight = delta.y() < 0.0
+            ? _rectangleStartPoint.y() - imageRect.top()
+            : imageRect.bottom() - _rectangleStartPoint.y();
+
+        // Обе стороны ограничиваем одинаково, чтобы сохранить квадрат
+        const qreal side = qMin(
+            qMax(qAbs(delta.x()), qAbs(delta.y())),
+            qMin(availableWidth, availableHeight));
+
         const qreal dx = delta.x() < 0.0 ? -side : side;
         const qreal dy = delta.y() < 0.0 ? -side : side;
 
@@ -10120,6 +10277,11 @@ void MainWindow::handleRectangleLmbClick(
 
     if (!_currRectangle)
     {
+        // Первый угол вне изображения - нельзя
+        const QRectF imageRect = imageSceneRect();
+        if (imageRect.isEmpty() || !imageRect.contains(scenePos))
+            return;
+
         // Первый клик фиксирует угол в координатах сцены
         _rectangleStartPoint = scenePos;
 
@@ -10230,6 +10392,11 @@ void MainWindow::handleCircleLmbClick(const QPointF& scenePos)
 
     if (!_currCircle)
     {
+        const QRectF imageRect = imageSceneRect();
+
+        if (imageRect.isEmpty() || !imageRect.contains(scenePos))
+            return;
+
         QPen pen(_vstyle.circleLineColor);
         pen.setWidthF(_vstyle.lineWidth);
         pen.setCosmetic(true);
@@ -10266,7 +10433,7 @@ void MainWindow::handleCircleLmbClick(const QPointF& scenePos)
 
     // Радиус равен расстоянию от центра до второго клика
     const QPointF center = _currCircle->pos();
-    const qreal radius = QLineF(center, scenePos).length();
+    const qreal radius = circleRadiusForDrawing(center, scenePos);
 
     // Сохраняем прежний минимум в один пиксель по диаметру
     if (radius < 0.5)
@@ -10302,13 +10469,33 @@ void MainWindow::handleCircleLmbClick(const QPointF& scenePos)
     updateFileListDisplay(doc->filePath);
 }
 
+qreal MainWindow::circleRadiusForDrawing(
+    const QPointF& center, const QPointF& scenePos) const
+{
+    const QRectF imageRect = imageSceneRect();
+
+    if (imageRect.isEmpty() || !imageRect.contains(center))
+        return 0.0;
+
+    const qreal maxRadius = qMax(
+        qreal(0.0),
+        qMin(
+            qMin(center.x() - imageRect.left(),
+                 imageRect.right() - center.x()),
+            qMin(center.y() - imageRect.top(),
+                 imageRect.bottom() - center.y())));
+
+    return qMin(QLineF(center, scenePos).length(), maxRadius);
+}
+
 void MainWindow::updateCirclePreview(const QPointF& scenePos)
 {
     if (!_currCircle)
         return;
 
     // Границы окружности задаются относительно её центра
-    const qreal radius = QLineF(_currCircle->pos(), scenePos).length();
+    const qreal radius =
+        circleRadiusForDrawing(_currCircle->pos(), scenePos);
     _currCircle->setRect(-radius, -radius, 2.0 * radius, 2.0 * radius);
 }
 
@@ -11082,8 +11269,23 @@ void MainWindow::updateSegmentPreview(GraphicsView* graphView, const QPoint& vie
         return;
     }
     // Переводим позицию курсора в координаты рисуемой фигуры
+    const QRectF imageRect = imageSceneRect();
+
+    if (imageRect.isEmpty())
+    {
+        graphView->clearSegmentPreview();
+        return;
+    }
+
+    const QPointF scenePos = graphView->mapToScene(viewPos);
+
+    const QPointF boundedPos(
+        qBound(imageRect.left(), scenePos.x(), imageRect.right()),
+        qBound(imageRect.top(), scenePos.y(), imageRect.bottom()));
+
+    // Предпросмотр использует ту же границу, что и новый узел
     QGraphicsItem* shape = lastNode->parentItem();
-    const QPointF cursorPos = shape->mapFromScene(graphView->mapToScene(viewPos));
+    const QPointF cursorPos = shape->mapFromScene(boundedPos);
 
     pen.setStyle(Qt::SolidLine);
     graphView->setSegmentPreview(shape, QLineF(lastNode->pos(), cursorPos), pen);
@@ -11094,13 +11296,22 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
                                         GraphicsView* graphView)
 {
     Q_UNUSED(graphView);
+    const QRectF imageRect = imageSceneRect();
+
+    if (imageRect.isEmpty())
+        return;
+
+    if (!_polyline && !imageRect.contains(scenePos))
+        return;
 
     const Qt::KeyboardModifiers closeMods = mods | QApplication::keyboardModifiers();
 
     _isInDrawingMode = true;
     setSceneItemsMovable(false);
     updateModeLabel();
-    _startPoint = scenePos;
+    _startPoint = QPointF(
+        qBound(imageRect.left(), scenePos.x(), imageRect.right()),
+        qBound(imageRect.top(), scenePos.y(), imageRect.bottom()));
 
     Document::Ptr doc = currentDocument();
     QGraphicsScene* scene = doc->scene;
@@ -11420,6 +11631,14 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
     //Q_UNUSED(mods);
     Q_UNUSED(graphView);
 
+    const QRectF imageRect = imageSceneRect();
+
+    if (imageRect.isEmpty())
+        return;
+
+    if (!_line && !imageRect.contains(scenePos))
+        return;
+
     const Qt::KeyboardModifiers closeMods = mods | QApplication::keyboardModifiers();
 
     Document::Ptr doc = currentDocument();
@@ -11428,7 +11647,9 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
      _isInDrawingMode = true;
     setSceneItemsMovable(false);
     updateModeLabel();
-    _startPoint = scenePos;
+    _startPoint = QPointF(
+        qBound(imageRect.left(), scenePos.x(), imageRect.right()),
+        qBound(imageRect.top(), scenePos.y(), imageRect.bottom()));
     if (!_line)
     {
         _resumeEditing = false;

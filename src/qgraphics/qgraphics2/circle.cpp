@@ -1,15 +1,16 @@
-#include "drag_circle.h"
 #include "circle.h"
+#include "video_rect.h"
+#include "drag_circle.h"
 
-#include <QPainterPathStroker>
-#include <QGraphicsRectItem>
-#include <QGraphicsView>
-#include <QApplication>
-#include <QMetaObject>
-#include <QVariant>
-#include <QCursor>
 #include <QtGui>
 #include <cmath>
+#include <QCursor>
+#include <QVariant>
+#include <QMetaObject>
+#include <QApplication>
+#include <QGraphicsView>
+#include <QGraphicsRectItem>
+#include <QPainterPathStroker>
 
 namespace qgraph {
 
@@ -120,28 +121,61 @@ void Circle::setFrameScale(float newScale)
 
 void Circle::dragCircleMove(DragCircle* circle)
 {
-    if (_suspendHandleCallbacks)
+    if (_suspendHandleCallbacks || !circle || circle != _circle)
         return;
 
-    if (!circle || circle != _circle)
-        return;
+    qgraph::Shape::HandleBlocker guard(this);
+    QScopedValueRollback<bool> suspend(_suspendHandleCallbacks, true);
 
-    QPointF center = rect().center();
-    const qreal deltaX = qAbs(circle->x() - center.x());
-    const qreal deltaY = qAbs(circle->y() - center.y());
+    const QPointF center = rect().center();
+    const QPointF direction = circle->pos() - center;
+    const qreal requestedRadius =
+        QLineF(center, circle->pos()).length();
 
-    _radius = std::sqrt(deltaX * deltaX + deltaY * deltaY);
+    qreal radius = requestedRadius;
 
-    QRectF r;
-    r.setLeft(center.x() - _radius);
-    r.setTop (center.y() - _radius);
-    r.setWidth (_radius * 2);
-    r.setHeight(_radius * 2);
+    if (scene())
+    {
+        for (QGraphicsItem* item : scene()->items())
+        {
+            VideoRect* image = dynamic_cast<VideoRect*>(item);
 
-    updateSelectionRect();
-    prepareGeometryChange();
-    setRect(r);
+            if (!image || image->pixmap().isNull())
+                continue;
+
+            // Радиус и границы должны быть в одной системе координат
+            const QRectF imageRect =
+                mapRectFromScene(image->sceneBoundingRect());
+
+            const qreal maxRadius = qMax(
+                qreal(0.0),
+                qMin(
+                    qMin(center.x() - imageRect.left(),
+                         imageRect.right() - center.x()),
+                    qMin(center.y() - imageRect.top(),
+                         imageRect.bottom() - center.y())));
+
+            radius = qMin(radius, maxRadius);
+            break;
+        }
+    }
+
+    _radius = radius;
+
+    setRect(QRectF(
+        center.x() - radius,
+        center.y() - radius,
+        2.0 * radius,
+        2.0 * radius));
+
+    const QPointF handleOffset = requestedRadius > 0.0
+        ? direction * (radius / requestedRadius)
+        : QPointF(radius, 0.0);
+
+    circle->setPos(center + handleOffset);
+
     updateCrossLines();
+    updateSelectionRect();
     circleMoveSignal.emit_(this);
 }
 

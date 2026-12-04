@@ -1,17 +1,18 @@
 #include "polyline.h"
+#include "video_rect.h"
 
-#include <QStyleOptionGraphicsItem>
-#include <QGraphicsSceneMouseEvent>
-#include <QPainterPathStroker>
-#include <QGraphicsView>
-#include <QMetaObject>
-#include <QKeyEvent>
-#include <QVariant>
-#include <QPainter>
-#include <QCursor>
+#include <QPen>
 #include <QTimer>
 #include <QRectF>
-#include <QPen>
+#include <QCursor>
+#include <QVariant>
+#include <QPainter>
+#include <QKeyEvent>
+#include <QMetaObject>
+#include <QGraphicsView>
+#include <QPainterPathStroker>
+#include <QStyleOptionGraphicsItem>
+#include <QGraphicsSceneMouseEvent>
 
 namespace qgraph {
 
@@ -949,14 +950,63 @@ QPainterPath Polyline::shape() const
 
 void Polyline::dragCircleMove(DragCircle* circle)
 {
-    Q_UNUSED(circle);
-    updatePath(); // Обновляем путь при любом перемещении
+    if (!circle || !_circles.contains(circle))
+        return;
+
+    qgraph::Shape::HandleBlocker guard(this);
+
+    if (scene())
+    {
+        for (QGraphicsItem* item : scene()->items())
+        {
+            VideoRect* image = dynamic_cast<VideoRect*>(item);
+
+            if (!image || image->pixmap().isNull())
+                continue;
+
+            const QRectF imageRect = image->sceneBoundingRect();
+            const QPointF scenePos = circle->scenePos();
+
+            const QPointF boundedPos(
+                qBound(imageRect.left(), scenePos.x(), imageRect.right()),
+                qBound(imageRect.top(), scenePos.y(), imageRect.bottom()));
+
+            circle->setPos(mapFromScene(boundedPos));
+            break;
+        }
+    }
+
+    updatePath();
     updatePointNumbers();
 }
 
 void Polyline::dragCircleRelease(DragCircle* circle)
 {
-    Q_UNUSED(circle);
+    if (!circle || !_circles.contains(circle))
+        return;
+
+    qgraph::Shape::HandleBlocker guard(this);
+
+    if (scene())
+    {
+        for (QGraphicsItem* item : scene()->items())
+        {
+            VideoRect* image = dynamic_cast<VideoRect*>(item);
+
+            if (!image || image->pixmap().isNull())
+                continue;
+
+            const QRectF imageRect = image->sceneBoundingRect();
+            const QPointF scenePos = circle->scenePos();
+
+            const QPointF boundedPos(
+                qBound(imageRect.left(), scenePos.x(), imageRect.right()),
+                qBound(imageRect.top(), scenePos.y(), imageRect.bottom()));
+
+            circle->setPos(mapFromScene(boundedPos));
+            break;
+        }
+    }
     updatePath(); // Обновляем путь при любом перемещении
     updatePointNumbers(); // Обновляем позиции номеров
 
