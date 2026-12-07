@@ -40,7 +40,8 @@ installed_size=$(du -s $package_dir | sed -r 's/([0-9]+).*/\1/')
 echo "installed_size: $installed_size"
 
 # TODO уточнить зависимости для 24.04
-package_depends=
+# Библиотека для загрузки TIFF, включая float32
+package_depends="libtiff6"
 
 # package_depends=$(cat <<-EOS
 # 	libc6, libstdc++6, libqt5core5a, libqt5gui5, libqt5widgets5

@@ -28,13 +28,16 @@ import QbsUtl
     Properties {
         condition: qbs.targetOS.contains("windows")
         cpp.driverLinkerFlags: ["--machine-windows"]
+        cpp.libraryPaths: ["C:/opt/libs/tiff-mingw810/lib"]
     }
 
     cpp.includePaths: [
         "./",
         "./widgets",
         "./undo"
-    ]
+    ].concat(qbs.targetOS.contains("windows")
+        ? ["C:/opt/libs/tiff-mingw810/include"]
+        : [])
 
     Group {
         name: "resources"

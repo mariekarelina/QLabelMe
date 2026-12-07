@@ -55,6 +55,8 @@ qbs build \
 mkdir -p ${build_dir}/win/plugins
 
 cp ${build_dir}/bin//qlabelme.exe ${build_dir}/win
+# Добавляем libtiff в комплект приложения для установщика
+cp "C:/opt/libs/tiff-mingw810/bin/libtiff-6.dll" "${build_dir}/win/"
 
 #${strip_utl} -g ${build_dir}/win//qlabelme.exe
 C:/opt/qt/Tools/mingw810_64/bin/strip.exe -g ${build_dir}/win//qlabelme.exe
