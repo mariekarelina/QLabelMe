@@ -1063,12 +1063,18 @@ void MainWindow::graphicsView_mousePressEvent(QMouseEvent* mouseEvent, GraphicsV
 
         _currPoint = nullptr;
 
-        // Сразу завершаем, точка - единичный клик
         _drawingPoint = false;
         _isInDrawingMode = false;
         setSceneItemsMovable(true);
         updateModeLabel();
         raiseAllHandlesToTop();
+
+        bool returnToView = true;
+        config::base().getValue("drawing.return_to_view_after_creation", returnToView);
+
+        if (!returnToView)
+            on_actPoint_triggered();
+
         return;
     }
     else if (_drawingLine)
@@ -3571,6 +3577,10 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
         cancelRulerMode();
         cancelCircleMode();
         cancelRectangleMode();
+
+        _drawingPoint = false;
+        updateModeLabel();
+
         event->accept();
         return;
     }
@@ -4592,6 +4602,7 @@ void MainWindow::on_actSettingsApp_triggered()
     config::base().getValue("ui.keep_menu_visibility", init.keepMenuBarVisibility);
     config::base().getValue("autosave.enabled", init.autoSaveEnabled);
     config::base().getValue("autosave.interval_sec", init.autoSaveIntervalSec);
+    config::base().getValue("drawing.return_to_view_after_creation", init.returnToViewAfterCreation);
 
     if (!config::base().getValue("ui.language", init.interfaceLanguage))
         init.interfaceLanguage = QStringLiteral("ru");
@@ -4710,6 +4721,7 @@ void MainWindow::on_actSettingsApp_triggered()
         // Масштаб при смене снимков
         config::base().setValue("view.keep_image_scale_per_image", v.keepImageScale);
         config::base().setValue("ui.keep_menu_visibility", v.keepMenuBarVisibility);
+        config::base().setValue("drawing.return_to_view_after_creation", v.returnToViewAfterCreation);
 
         config::base().setValue("autosave.enabled", v.autoSaveEnabled);
         config::base().setValue("autosave.interval_sec", v.autoSaveIntervalSec);
@@ -10160,14 +10172,14 @@ bool MainWindow::discardDrawingUndoCommands(const QGraphicsItem* shape)
     return true;
 }
 
-void MainWindow::cancelNewLinePolylineDrawing()
+void MainWindow::cancelNewLinePolylineDrawing(bool restartDrawing)
 {
     const Document::Ptr doc = currentDocument();
     qgraph::Line* line = _line;
     qgraph::Polyline* polyline = _polyline;
 
     // Откладываем удаление до завершения текущего события фигуры.
-    QTimer::singleShot(0, this, [this, doc, line, polyline]()
+    QTimer::singleShot(0, this, [this, doc, line, polyline, restartDrawing]()
     {
         if (currentDocument().get() != doc.get() || _line != line || _polyline != polyline)
             return;
@@ -10217,6 +10229,20 @@ void MainWindow::cancelNewLinePolylineDrawing()
         updateModeLabel();
         updateCoordinateList();
         raiseAllHandlesToTop();
+
+        if (restartDrawing)
+        {
+            bool returnToView = true;
+            config::base().getValue("drawing.return_to_view_after_creation", returnToView);
+
+            if (!returnToView)
+            {
+                if (line)
+                    on_actLine_triggered();
+                else if (polyline)
+                    on_actPolyline_triggered();
+            }
+        }
     });
 }
 
@@ -10268,7 +10294,7 @@ QRectF MainWindow::rectangleRectForDrawing(
     return QRectF(_rectangleStartPoint, endPoint).normalized();
 }
 
-void MainWindow::handleRectangleLmbClick(
+void MainWindow::   handleRectangleLmbClick(
     const QPointF& scenePos, Qt::KeyboardModifiers modifiers)
 {
     const Document::Ptr doc = currentDocument();
@@ -10354,6 +10380,12 @@ void MainWindow::handleRectangleLmbClick(
         doc->scene->removeItem(rectangle);
         delete rectangle;
     }
+
+    bool returnToView = true;
+    config::base().getValue("drawing.return_to_view_after_creation", returnToView);
+
+    if (!returnToView)
+        on_actRect_triggered();
 }
 
 void MainWindow::updateRectanglePreview(const QPointF& scenePos)
@@ -10455,18 +10487,25 @@ void MainWindow::handleCircleLmbClick(const QPointF& scenePos)
     {
         doc->scene->removeItem(circle);
         delete circle;
-        return;
+    }
+    else
+    {
+        circle->setData(0, selectedClass);
+        applyClassColorToItem(circle, selectedClass);
+        linkSceneItemToList(circle);
+
+        if (QUndoStack* stack = activeUndoStack())
+            stack->push(new undo::Create(doc.get(), circle, tr("Добавление круга")));
+
+        doc->markModified();
+        updateFileListDisplay(doc->filePath);
     }
 
-    circle->setData(0, selectedClass);
-    applyClassColorToItem(circle, selectedClass);
-    linkSceneItemToList(circle);
+    bool returnToView = true;
+    config::base().getValue("drawing.return_to_view_after_creation", returnToView);
 
-    if (QUndoStack* stack = activeUndoStack())
-        stack->push(new undo::Create(doc.get(), circle, tr("Добавление круга")));
-
-    doc->markModified();
-    updateFileListDisplay(doc->filePath);
+    if (!returnToView)
+        on_actCircle_triggered();
 }
 
 qreal MainWindow::circleRadiusForDrawing(
@@ -11363,7 +11402,7 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
 
                     if (result != QDialog::Accepted || dialog.selectedClass().isEmpty())
                     {
-                        cancelNewLinePolylineDrawing();
+                        cancelNewLinePolylineDrawing(true);
                         return;
                     }
 
@@ -11409,6 +11448,11 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
 
                             updateModeLabel();
                             raiseAllHandlesToTop();
+                            bool returnToView = true;
+                            config::base().getValue("drawing.return_to_view_after_creation", returnToView);
+
+                            if (!returnToView)
+                                on_actPolyline_triggered();
                         }
                     }
                 }
@@ -11690,10 +11734,9 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
                 {
                     SelectClass dialog(_projectClasses, this);
                     const int result = dialog.exec();
-
                     if (result != QDialog::Accepted || dialog.selectedClass().isEmpty())
                     {
-                        cancelNewLinePolylineDrawing();
+                        cancelNewLinePolylineDrawing(true);
                         return;
                     }
 
@@ -11739,6 +11782,12 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
 
                             updateModeLabel();
                             raiseAllHandlesToTop();
+
+                            bool returnToView = true;
+                            config::base().getValue("drawing.return_to_view_after_creation", returnToView);
+
+                            if (!returnToView)
+                                on_actLine_triggered();
                         }
                     }
                 }

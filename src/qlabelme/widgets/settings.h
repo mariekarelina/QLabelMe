@@ -60,6 +60,7 @@ public:
         int pointSize = 6;
         bool keepImageScale = false;
         bool keepMenuBarVisibility = false;
+        bool returnToViewAfterCreation = true;
         bool autoSaveEnabled = false;
         int autoSaveIntervalSec = 30;
         double handlePickRadius = 6.0; // Область захвата узла

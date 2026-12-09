@@ -184,6 +184,7 @@ void Settings::applyModelToUi()
     //ui->spinLabelFontSize->setValue(_values.labelFontPt);
     ui->keepImageScale->setChecked(_values.keepImageScale);
     ui->keepMenuBarVisibility->setChecked(_values.keepMenuBarVisibility);
+    ui->returnToViewAfterCreation->setChecked(_values.returnToViewAfterCreation);
     ui->autoSaveEnabled->setChecked(_values.autoSaveEnabled);
 
     const int autoSaveIndex =
@@ -305,6 +306,7 @@ void Settings::applyUiToModel()
 
     _values.keepImageScale = ui->keepImageScale->isChecked();
     _values.keepMenuBarVisibility = ui->keepMenuBarVisibility->isChecked();
+    _values.returnToViewAfterCreation = ui->returnToViewAfterCreation->isChecked();
     _values.autoSaveEnabled = ui->autoSaveEnabled->isChecked();
     _values.autoSaveIntervalSec =
         ui->comboAutoSaveInterval->currentData().toInt();

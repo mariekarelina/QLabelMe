@@ -310,7 +310,7 @@ private:
     // Сбросить состояния рисования при удалении line/polyline из сцены
     void clearLinePolylineStateForDeletedItem(QGraphicsItem* item);
     bool discardDrawingUndoCommands(const QGraphicsItem* shape);
-    void cancelNewLinePolylineDrawing();
+    void cancelNewLinePolylineDrawing(bool restartDrawing = false);
 
     // Границы изображения в координатах сцены
     QRectF imageSceneRect() const;

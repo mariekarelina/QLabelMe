@@ -234,6 +234,16 @@
         </widget>
        </item>
        <item>
+        <widget class="QCheckBox" name="returnToViewAfterCreation">
+         <property name="text">
+          <string>Возвращаться в режим просмотра после создания фигуры</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
         <layout class="QHBoxLayout" name="horizontalLayout_4">
          <item>
           <widget class="QLabel" name="labelAutoSaveInterval">
