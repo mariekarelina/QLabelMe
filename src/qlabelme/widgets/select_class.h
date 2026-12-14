@@ -9,7 +9,9 @@ class SelectClass : public QDialog
     Q_OBJECT
 
 public:
-    explicit SelectClass(const QStringList& classes, QWidget* parent = nullptr);
+    explicit SelectClass(const QStringList& classes,
+                         QWidget* parent = nullptr,
+                         const QString& initialClass = QString());
     ~SelectClass();
 
     QString selectedClass() const;

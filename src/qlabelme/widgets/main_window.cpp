@@ -1035,12 +1035,13 @@ void MainWindow::graphicsView_mousePressEvent(QMouseEvent* mouseEvent, GraphicsV
         _currPoint->setCenter(sceneP);
         _currPoint->setFocus();
 
-        SelectClass dialog(_projectClasses, this);
+        SelectClass dialog(_projectClasses, this, _lastSelectedClass);
         const bool accepted = (dialog.exec() == QDialog::Accepted);
         const QString selectedClass = accepted ? dialog.selectedClass() : QString();
 
         if (!selectedClass.isEmpty())
         {
+            _lastSelectedClass = selectedClass;
             _currPoint->setData(0, selectedClass);
             applyClassColorToItem(_currPoint, selectedClass);
             linkSceneItemToList(_currPoint);
@@ -4445,6 +4446,7 @@ void MainWindow::setWorkingFolder(const QString& folderPath)
     updateWindowTitle();
 
     _currentFolderPath = folderPath;
+    _lastSelectedClass.clear();
 
     QDir dir(folderPath);
     loadClassesFromFile(dir.filePath("classes.yaml"));
@@ -5593,12 +5595,17 @@ void MainWindow::changeClassForSceneItem(QGraphicsItem* item)
     if (_projectClasses.isEmpty())
         return;
 
-    SelectClass dialog(_projectClasses, this);
+    SelectClass dialog(_projectClasses, this, oldClass);
     if (dialog.exec() != QDialog::Accepted)
         return;
 
     const QString newClass = dialog.selectedClass();
-    if (newClass.isEmpty() || newClass == oldClass)
+    if (newClass.isEmpty())
+        return;
+
+    _lastSelectedClass = newClass;
+
+    if (newClass == oldClass)
         return;
 
     undo::ChangeClass::Data data;
@@ -10294,7 +10301,7 @@ QRectF MainWindow::rectangleRectForDrawing(
     return QRectF(_rectangleStartPoint, endPoint).normalized();
 }
 
-void MainWindow::   handleRectangleLmbClick(
+void MainWindow::handleRectangleLmbClick(
     const QPointF& scenePos, Qt::KeyboardModifiers modifiers)
 {
     const Document::Ptr doc = currentDocument();
@@ -10355,12 +10362,14 @@ void MainWindow::   handleRectangleLmbClick(
     apply_PointSize_ToItem(rectangle);
     apply_NumberSize_ToItem(rectangle);
 
-    SelectClass dialog(_projectClasses, this);
+    SelectClass dialog(_projectClasses, this, _lastSelectedClass);
     const bool accepted = (dialog.exec() == QDialog::Accepted);
     const QString selectedClass = accepted ? dialog.selectedClass() : QString();
 
     if (!selectedClass.isEmpty())
     {
+        _lastSelectedClass = selectedClass;
+
         rectangle->setData(0, selectedClass);
         applyClassColorToItem(rectangle, selectedClass);
         linkSceneItemToList(rectangle);
@@ -10479,7 +10488,7 @@ void MainWindow::handleCircleLmbClick(const QPointF& scenePos)
     apply_LineWidth_ToItem(circle);
     apply_PointSize_ToItem(circle);
 
-    SelectClass dialog(_projectClasses, this);
+    SelectClass dialog(_projectClasses, this, _lastSelectedClass);
     const bool accepted = (dialog.exec() == QDialog::Accepted);
     const QString selectedClass = accepted ? dialog.selectedClass() : QString();
 
@@ -10490,6 +10499,7 @@ void MainWindow::handleCircleLmbClick(const QPointF& scenePos)
     }
     else
     {
+        _lastSelectedClass = selectedClass;
         circle->setData(0, selectedClass);
         applyClassColorToItem(circle, selectedClass);
         linkSceneItemToList(circle);
@@ -11397,7 +11407,7 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
 
                 if (!_resumeEditing)
                 {
-                    SelectClass dialog(_projectClasses, this);
+                    SelectClass dialog(_projectClasses, this, _lastSelectedClass);
                     const int result = dialog.exec();
 
                     if (result != QDialog::Accepted || dialog.selectedClass().isEmpty())
@@ -11412,6 +11422,8 @@ void MainWindow::handlePolylineLmbClick(const QPointF& scenePos,
 
                         if (!selectedClass.isEmpty())
                         {
+                            _lastSelectedClass = selectedClass;
+
                             _polyline->setClosed(true, false);
                             _polyline->setFlag(QGraphicsItem::ItemIsMovable, true);
 
@@ -11732,7 +11744,7 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
 
                 if (!_resumeEditing)
                 {
-                    SelectClass dialog(_projectClasses, this);
+                    SelectClass dialog(_projectClasses, this, _lastSelectedClass);
                     const int result = dialog.exec();
                     if (result != QDialog::Accepted || dialog.selectedClass().isEmpty())
                     {
@@ -11746,6 +11758,8 @@ void MainWindow::handleLineLmbClick(const QPointF& scenePos, Qt::KeyboardModifie
 
                         if (!selectedClass.isEmpty())
                         {
+                            _lastSelectedClass = selectedClass;
+
                             _line->setClosed(true, false);
                             _line->setFlag(QGraphicsItem::ItemIsMovable, true);
 

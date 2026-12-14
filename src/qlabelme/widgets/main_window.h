@@ -518,6 +518,7 @@ private:
     QUndoGroup* _undoGroup = {nullptr};
     QUndoView* _undoView = {nullptr}; // Ссылка на вид из .ui
     QStringList _projectClasses;    // Единый список классов проекта
+    QString _lastSelectedClass; // Последний выбранный класс
     ProjectSettings* _projPropsDialog = {nullptr};
 
     // Перемещение фигур

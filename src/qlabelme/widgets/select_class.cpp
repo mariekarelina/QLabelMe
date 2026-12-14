@@ -4,9 +4,12 @@
 
 #include "shared/config/appl_conf.h"
 
+#include <QShortcut>
 #include <QCloseEvent>
 
-SelectClass::SelectClass(const QStringList &classes, QWidget* parent)
+SelectClass::SelectClass(const QStringList& classes,
+                         QWidget* parent,
+                         const QString& initialClass)
     : QDialog(parent),
       ui(new Ui::SelectClass)
 {
@@ -24,21 +27,23 @@ SelectClass::SelectClass(const QStringList &classes, QWidget* parent)
     ui->listWidget->clear();
     ui->listWidget->addItems(classes);
     if (!classes.isEmpty())
-        ui->listWidget->setCurrentRow(0);
+    {
+        const int row = classes.indexOf(initialClass);
+        ui->listWidget->setCurrentRow(row >= 0 ? row : 0);
+    }
+    // Сразу передаем фокус списку для выбора стрелками
+    ui->listWidget->setFocus(Qt::OtherFocusReason);
 
-    // Выбор по клику сразу закрываем диалог
-    connect(ui->listWidget, &QListWidget::itemClicked, this,
-            [this](QListWidgetItem* item) {
-                _selectedClass = item ? item->text() : QString();
-                accept();
-            });
+    // Щелчок мышью подтверждает текущий класс
+    connect(ui->listWidget, &QListWidget::itemClicked,
+            this, &SelectClass::accept);
 
-    // Двойной щелчок тоже подтверждает
-    connect(ui->listWidget, &QListWidget::itemDoubleClicked, this,
-            [this](QListWidgetItem* item) {
-                _selectedClass = item ? item->text() : QString();
-                accept();
-            });
+    // Подтверждение основной клавишей Enter
+    QShortcut* returnShortcut =
+        new QShortcut(QKeySequence(Qt::Key_Return), this);
+
+    connect(returnShortcut, &QShortcut::activated,
+            this, &SelectClass::accept);
 }
 
 SelectClass::~SelectClass()
@@ -59,6 +64,12 @@ void SelectClass::closeEvent(QCloseEvent* event)
 
 void SelectClass::accept()
 {
+    QListWidgetItem* item = ui->listWidget->currentItem();
+    if (!item)
+        return;
+
+    _selectedClass = item->text();
+
     saveGeometry();
     QDialog::accept();
 }
