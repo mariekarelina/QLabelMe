@@ -378,6 +378,9 @@
    </property>
   </action>
   <action name="actCircle">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../qlabelme.qrc">
      <normaloff>:/images/resources/circle.svg</normaloff>:/images/resources/circle.svg</iconset>
@@ -393,6 +396,9 @@
    </property>
   </action>
   <action name="actRect">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../qlabelme.qrc">
      <normaloff>:/images/resources/rectangle.svg</normaloff>:/images/resources/rectangle.svg</iconset>
@@ -408,6 +414,9 @@
    </property>
   </action>
   <action name="actPolyline">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../qlabelme.qrc">
      <normaloff>:/images/resources/polyline.svg</normaloff>:/images/resources/polyline.svg</iconset>
@@ -469,6 +478,9 @@
    </property>
   </action>
   <action name="actPoint">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../qlabelme.qrc">
      <normaloff>:/images/resources/point.svg</normaloff>:/images/resources/point.svg</iconset>
@@ -484,6 +496,9 @@
    </property>
   </action>
   <action name="actLine">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../qlabelme.qrc">
      <normaloff>:/images/resources/line.svg</normaloff>:/images/resources/line.svg</iconset>

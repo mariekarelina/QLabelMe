@@ -4045,7 +4045,15 @@ void MainWindow::fileList_ItemChanged(QListWidgetItem* current, QListWidgetItem*
     else
         updateImageSizeLabel(QSize());
 
-    restoreViewState(doc);
+    bool keepImageScale = false;
+    config::base().getValue(
+        "view.keep_image_scale_per_image", keepImageScale, false);
+
+    if (keepImageScale)
+        restoreViewState(doc);
+    else
+        fitImageToView();
+
     updatePolygonListForCurrentScene();
     updateCoordinateList();
     updateWindowTitle();
@@ -5454,8 +5462,13 @@ void MainWindow::loadFilesFromFolder(const QString& folderPath)
             }
 
             refreshShapeListOrderRole();
-            updatePolygonListForCurrentScene();
-            updateCoordinateList();
+            {
+                QScopedValueRollback<bool> selectionGuard(
+                    _syncingSelection, true);
+
+                updatePolygonListForCurrentScene();
+            }
+            onSceneSelectionChanged();
 
             restoreDrawingStateAfterStackChange();
             // Пересчитываем предпросмотр по последнему узлу после изменения стека
@@ -11170,6 +11183,12 @@ bool MainWindow::isBetterTopLeft(const QPointF& firstPoint, const QPointF& secon
 
 void MainWindow::updateModeLabel()
 {
+    ui->actRect->setChecked(_drawingRectangle);
+    ui->actCircle->setChecked(_drawingCircle);
+    ui->actPolyline->setChecked(_drawingPolyline);
+    ui->actLine->setChecked(_drawingLine);
+    ui->actPoint->setChecked(_drawingPoint);
+
     if (!_drawingLine && !_drawingPolyline && ui && ui->graphView)
         ui->graphView->clearSegmentPreview();
 
