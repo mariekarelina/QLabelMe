@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QFont>
+#include <QList>
 #include <QColor>
 #include <QDialog>
 #include <QTabWidget>
@@ -35,7 +36,11 @@ public:
         KeyCWithoutNewPoint = 2,
         KeyEnterWithoutNewPoint = 3
     };
-
+    struct OccupiedShortcut
+    {
+        QKeySequence sequence;
+        QString actionName;
+    };
     struct Values
     {
         // Код языка интерфейса
@@ -86,6 +91,7 @@ public:
 
     Values values() const {return _values;}
     void setValues(const Values& v);
+    void setOccupiedShortcuts(const QList<OccupiedShortcut>& shortcuts);
 
     void loadGeometry();
     void saveGeometry() const;
@@ -119,6 +125,7 @@ private:
 private:
     Ui::Settings* ui = {nullptr};   
     Values _values;
+    QList<OccupiedShortcut> _occupiedShortcuts;
 
     QPushButton* _btnNode = {nullptr};
     QPushButton* _btnNodeSel = {nullptr};

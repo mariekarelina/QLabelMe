@@ -278,18 +278,32 @@ MainWindow::MainWindow(QWidget* parent) :
     QShortcut* shNext = new QShortcut(QKeySequence(Qt::Key_D), this);
     shNext->setContext(Qt::ApplicationShortcut);
     connect(shNext, &QShortcut::activated, this, &MainWindow::nextImage);
+    shNext->setProperty("shortcutActionName", tr("Следующее изображение"));
 
     QShortcut* shPrev = new QShortcut(QKeySequence(Qt::Key_A), this);
     shPrev->setContext(Qt::ApplicationShortcut);
     connect(shPrev, &QShortcut::activated, this, &MainWindow::prevImage);
+    shPrev->setProperty("shortcutActionName", tr("Предыдущее изображение"));
+
+    QShortcut* shNextArrow = new QShortcut(QKeySequence(Qt::Key_Right), this);
+    shNextArrow->setContext(Qt::WindowShortcut);
+    connect(shNextArrow, &QShortcut::activated, this, &MainWindow::nextImage);
+    shNextArrow->setProperty("shortcutActionName", tr("Следующее изображение"));
+
+    QShortcut* shPrevArrow = new QShortcut(QKeySequence(Qt::Key_Left), this);
+    shPrevArrow->setContext(Qt::WindowShortcut);
+    connect(shPrevArrow, &QShortcut::activated, this, &MainWindow::prevImage);
+    shPrevArrow->setProperty("shortcutActionName", tr("Предыдущее изображение"));
 
     QShortcut* shSelectAll = new QShortcut(QKeySequence::SelectAll, this);
     shSelectAll->setContext(Qt::ApplicationShortcut);
     connect(shSelectAll, &QShortcut::activated, this, &MainWindow::selectAllShapes);
+    shSelectAll->setProperty("shortcutActionName", tr("Выделить все фигуры"));
 
     QShortcut* shChangeClass = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_E), this);
     shChangeClass->setContext(Qt::WindowShortcut);
     shChangeClass->setAutoRepeat(false);
+    shChangeClass->setProperty("shortcutActionName", tr("Изменить класс"));
     connect(shChangeClass, &QShortcut::activated, this, [this]()
     {
         if (_isInDrawingMode || _currRectangle || _currCircle || _resumeEditing || _mergeLinesMode)
@@ -326,6 +340,7 @@ MainWindow::MainWindow(QWidget* parent) :
     QShortcut* shRemoveNode = new QShortcut(QKeySequence(Qt::Key_Backspace), this);
     shRemoveNode->setContext(Qt::WindowShortcut);
     shRemoveNode->setAutoRepeat(false);
+    shRemoveNode->setProperty("shortcutActionName", tr("Удалить узел"));
     connect(shRemoveNode, &QShortcut::activated, this, [this]()
     {
         if (_drawingRectangle || _drawingCircle || _drawingRuler || _isDrawingRuler
@@ -1873,7 +1888,10 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
         const QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
         const QWidget* widget = qobject_cast<QWidget*>(obj);
 
-        if (keyEvent->key() == Qt::Key_Escape && widget && widget->window() == this)
+        if (keyEvent->modifiers() == Qt::NoModifier
+            && keyEvent->key() == Qt::Key_Escape
+            && widget
+            && widget->window() == this)
         {
             const QGraphicsItem* shape = _drawingLine
                                             ? static_cast<QGraphicsItem*>(_line)
@@ -2378,7 +2396,8 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
         {
             QKeyEvent* ke = static_cast<QKeyEvent*>(event);
 
-            if (ke->key() == Qt::Key_C)
+            if (ke->modifiers() == Qt::NoModifier
+                && ke->key() == Qt::Key_C)
             {
                 const bool closePolylineByKey =
                         _drawingPolyline
@@ -2409,7 +2428,9 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event)
                 }
             }
 
-            if (_mergeLinesMode && ke->key() == Qt::Key_Escape)
+            if (_mergeLinesMode
+                && ke->modifiers() == Qt::NoModifier
+                && ke->key() == Qt::Key_Escape)
             {
                 cancelMergeLinesMode();
                 event->accept();
@@ -3472,7 +3493,19 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
    // До выбора изображения текущий документ может отсутствовать
     QGraphicsScene* scene = doc ? doc->scene.get() : nullptr;
 
-    if (event->modifiers() & Qt::ControlModifier)
+    const int key = event->key();
+
+    const bool zoomIn =
+        (modifiers == Qt::ControlModifier
+         && (key == Qt::Key_Plus || key == Qt::Key_Equal))
+        || (modifiers == (Qt::ControlModifier | Qt::ShiftModifier)
+            && key == Qt::Key_Plus);
+
+    const bool zoomOut =
+        modifiers == Qt::ControlModifier
+        && key == Qt::Key_Minus;
+
+    if (zoomIn || zoomOut)
     {
         QTransform base = ui->graphView->transform();
         if (_m_zoom != 0.0)
@@ -3485,10 +3518,7 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
         const double kZoomMin = MainWindow::_kMinZoom;
         const double kZoomMax = MainWindow::_kMaxZoom;
 
-        const int key = event->key();
-
-        if (key == Qt::Key_Plus
-            || key == Qt::Key_Equal)
+        if (zoomIn)
         {
             double nz = _m_zoom * kZoomStep;
             if (nz < kZoomMin) nz = kZoomMin;
@@ -3502,7 +3532,7 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
             event->accept();
             return;
         }
-        else if (key == Qt::Key_Minus)
+        else if (zoomOut)
         {
             double nz = _m_zoom / kZoomStep;
             if (nz < kZoomMin) nz = kZoomMin;
@@ -3517,19 +3547,22 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
             return;
         }
     }
-    if (event->key() == Qt::Key_Delete)
+    if (modifiers == Qt::NoModifier
+        && event->key() == Qt::Key_Delete)
     {
         on_actDelete_triggered();
         event->accept();
         return;
     }
-    else if (event->key() == Qt::Key_E
-             || event->key() == Qt::Key_R)
+    else if (modifiers == Qt::NoModifier
+             && (event->key() == Qt::Key_E
+             || event->key() == Qt::Key_R))
     {
         event->accept();
         return;
     }
-    else if (event->key() == Qt::Key_N)
+    else if (modifiers == Qt::NoModifier
+             && event->key() == Qt::Key_N)
     {
         if (_drawingPolyline && _polyline)
         {
@@ -3555,7 +3588,8 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
         event->accept();
         return;
     }
-    else if (event->key() == Qt::Key_B)
+    else if (modifiers == Qt::NoModifier
+             && event->key() == Qt::Key_B)
     {
         on_actBack_triggered();
         event->accept();
@@ -3604,7 +3638,8 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
             return;
         }
     }
-    if (event->key() == Qt::Key_Escape)
+    if (modifiers == Qt::NoModifier
+        && event->key() == Qt::Key_Escape)
     {
         cancelRulerMode();
         cancelCircleMode();
@@ -4655,6 +4690,123 @@ void MainWindow::on_actSettingsApp_triggered()
     init.pointShortcut = ui->actPoint->shortcut();
 
     settings.setValues(init);
+
+    const QList<QAction*> creationActions = {
+        ui->actRect,
+        ui->actCircle,
+        ui->actPolyline,
+        ui->actLine,
+        ui->actPoint
+    };
+
+    QList<Settings::OccupiedShortcut> occupiedShortcuts;
+
+    const QList<QAction*> actions = findChildren<QAction*>(
+        QString(), Qt::FindDirectChildrenOnly);
+
+    for (QAction* action : actions)
+    {
+        if (action->isSeparator() || action->menu() != nullptr)
+            continue;
+
+        // Новые назначения этих действий проверяются между собой
+        if (creationActions.contains(action))
+            continue;
+
+        QString actionName = action->text().trimmed();
+
+        if (actionName.isEmpty())
+            actionName = action->objectName();
+
+        for (const QKeySequence& sequence : action->shortcuts())
+        {
+            if (sequence.isEmpty())
+                continue;
+
+            occupiedShortcuts.append(
+                Settings::OccupiedShortcut{sequence, actionName});
+        }
+    }
+    const QList<QShortcut*> shortcuts = findChildren<QShortcut*>(
+        QString(), Qt::FindDirectChildrenOnly);
+
+    for (QShortcut* shortcut : shortcuts)
+    {
+        const QKeySequence sequence = shortcut->key();
+
+        if (sequence.isEmpty())
+            continue;
+
+        QString actionName =
+            shortcut->property("shortcutActionName").toString();
+
+        if (actionName.isEmpty())
+            actionName = tr("Другая команда главного окна");
+
+        occupiedShortcuts.append(
+            Settings::OccupiedShortcut{sequence, actionName});
+    }
+    // Сочетания, обрабатываемые напрямую в событиях клавиатуры.
+    const auto reserveShortcut =
+        [&occupiedShortcuts](const QKeySequence& sequence,
+                             const QString& actionName)
+    {
+        occupiedShortcuts.append(
+            Settings::OccupiedShortcut{sequence, actionName});
+    };
+
+    reserveShortcut(
+        QKeySequence(Qt::Key_Escape),
+        tr("Отменить текущую операцию"));
+
+    reserveShortcut(
+        QKeySequence(Qt::Key_Return),
+        tr("Завершить линию или полилинию"));
+
+    reserveShortcut(
+        QKeySequence(Qt::Key_Enter),
+        tr("Завершить линию или полилинию"));
+
+    reserveShortcut(
+        QKeySequence(Qt::Key_C),
+        tr("Завершить линию или полилинию"));
+
+    reserveShortcut(
+        QKeySequence(Qt::Key_K),
+        tr("Показать или скрыть правую панель"));
+
+    reserveShortcut(
+        QKeySequence(Qt::SHIFT | Qt::Key_Left),
+        tr("Переместить выделенные фигуры влево"));
+
+    reserveShortcut(
+        QKeySequence(Qt::SHIFT | Qt::Key_Right),
+        tr("Переместить выделенные фигуры вправо"));
+
+    reserveShortcut(
+        QKeySequence(Qt::SHIFT | Qt::Key_Up),
+        tr("Переместить выделенные фигуры вверх"));
+
+    reserveShortcut(
+        QKeySequence(Qt::SHIFT | Qt::Key_Down),
+        tr("Переместить выделенные фигуры вниз"));
+
+    reserveShortcut(
+        QKeySequence(Qt::CTRL | Qt::Key_Equal),
+        tr("Увеличить масштаб"));
+
+    reserveShortcut(
+        QKeySequence(Qt::CTRL | Qt::Key_Plus),
+        tr("Увеличить масштаб"));
+
+    reserveShortcut(
+        QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Plus),
+        tr("Увеличить масштаб"));
+
+    reserveShortcut(
+        QKeySequence(Qt::CTRL | Qt::Key_Minus),
+        tr("Уменьшить масштаб"));
+    settings.setOccupiedShortcuts(occupiedShortcuts);
 
     connect(&settings, &Settings::settingsApplied, this,
             [this, &settings, &visualStyleBackup, &wasApplied](const Settings::Values& v)

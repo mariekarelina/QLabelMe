@@ -181,6 +181,31 @@ bool Settings::validateShortcuts()
 
             return false;
         }
+        for (const OccupiedShortcut& occupied : _occupiedShortcuts)
+        {
+            const bool conflicts =
+                sequence.matches(occupied.sequence)
+                    != QKeySequence::NoMatch
+                || occupied.sequence.matches(sequence)
+                    != QKeySequence::NoMatch;
+
+            if (!conflicts)
+                continue;
+
+            showError(
+                fields[i].edit,
+                tr("Нельзя назначить сочетание «%1» команде «%2».\n\n"
+                   "Оно конфликтует с сочетанием «%3» "
+                   "команды «%4».\n\n"
+                   "Выберите другое сочетание.")
+                    .arg(sequence.toString(QKeySequence::NativeText))
+                    .arg(fields[i].name)
+                    .arg(occupied.sequence.toString(
+                        QKeySequence::NativeText))
+                    .arg(occupied.actionName));
+
+            return false;
+        }
     }
 
     return true;
@@ -223,6 +248,12 @@ void Settings::setValues(const Values &v)
 {
     _values = v;
     applyModelToUi();
+}
+
+void Settings::setOccupiedShortcuts(
+    const QList<OccupiedShortcut>& shortcuts)
+{
+    _occupiedShortcuts = shortcuts;
 }
 
 void Settings::loadGeometry()
