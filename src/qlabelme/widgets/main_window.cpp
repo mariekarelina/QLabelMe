@@ -507,6 +507,37 @@ MainWindow::MainWindow(QWidget* parent) :
         act->setShortcutContext(Qt::WindowShortcut);
         this->addAction(act);
     }
+
+    // Восстанавливаем горячие клавиши создания фигур
+    const auto loadShortcut = [](QAction* action, const char* configKey)
+    {
+        QString savedShortcut;
+
+        if (config::base().getValue(configKey, savedShortcut, false))
+        {
+            action->setShortcut(
+                QKeySequence::fromString(
+                    savedShortcut, QKeySequence::PortableText));
+        }
+
+        const QString shortcutText =
+            action->shortcut().toString(QKeySequence::NativeText);
+
+        QString toolTip = action->text();
+
+        if (!shortcutText.isEmpty())
+        {
+            toolTip += QStringLiteral(" (%1)").arg(shortcutText);
+        }
+
+        action->setToolTip(toolTip);
+    };
+
+    loadShortcut(ui->actRect, "shortcuts.create_rectangle");
+    loadShortcut(ui->actCircle, "shortcuts.create_circle");
+    loadShortcut(ui->actPolyline, "shortcuts.create_polyline");
+    loadShortcut(ui->actLine, "shortcuts.create_line");
+    loadShortcut(ui->actPoint, "shortcuts.create_point");
 }
 
 MainWindow::~MainWindow()
@@ -4617,12 +4648,49 @@ void MainWindow::on_actSettingsApp_triggered()
     if (!config::base().getValue("ui.language", init.interfaceLanguage))
         init.interfaceLanguage = QStringLiteral("ru");
 
+    init.rectangleShortcut = ui->actRect->shortcut();
+    init.circleShortcut = ui->actCircle->shortcut();
+    init.polylineShortcut = ui->actPolyline->shortcut();
+    init.lineShortcut = ui->actLine->shortcut();
+    init.pointShortcut = ui->actPoint->shortcut();
+
     settings.setValues(init);
 
     connect(&settings, &Settings::settingsApplied, this,
             [this, &settings, &visualStyleBackup, &wasApplied](const Settings::Values& v)
     {
         wasApplied = true;
+
+        // Горячие клавиши создания фигур
+        ui->actRect->setShortcut(v.rectangleShortcut);
+        ui->actCircle->setShortcut(v.circleShortcut);
+        ui->actPolyline->setShortcut(v.polylineShortcut);
+        ui->actLine->setShortcut(v.lineShortcut);
+        ui->actPoint->setShortcut(v.pointShortcut);
+        // Обновляем подсказки
+        const QList<QAction*> creationActions = {
+            ui->actRect,
+            ui->actCircle,
+            ui->actPolyline,
+            ui->actLine,
+            ui->actPoint
+        };
+
+        for (QAction* action : creationActions)
+        {
+            const QString shortcutText =
+                action->shortcut().toString(QKeySequence::NativeText);
+
+            QString toolTip = action->text();
+
+            if (!shortcutText.isEmpty())
+            {
+                toolTip += QStringLiteral(" (%1)").arg(shortcutText);
+            }
+
+            action->setToolTip(toolTip);
+        }
+
         // 1) Обновляем визуальные настройки из v
         _vstyle.lineWidth = v.lineWidth;
         _vstyle.handleSize = v.handleSize;
@@ -4743,6 +4811,27 @@ void MainWindow::on_actSettingsApp_triggered()
             previousLanguage != v.interfaceLanguage;
 
         config::base().setValue("ui.language", v.interfaceLanguage);
+
+        // Сохраняем горячие клавиши создания фигур
+        config::base().setValue(
+            "shortcuts.create_rectangle",
+            v.rectangleShortcut.toString(QKeySequence::PortableText));
+
+        config::base().setValue(
+            "shortcuts.create_circle",
+            v.circleShortcut.toString(QKeySequence::PortableText));
+
+        config::base().setValue(
+            "shortcuts.create_polyline",
+            v.polylineShortcut.toString(QKeySequence::PortableText));
+
+        config::base().setValue(
+            "shortcuts.create_line",
+            v.lineShortcut.toString(QKeySequence::PortableText));
+
+        config::base().setValue(
+            "shortcuts.create_point",
+            v.pointShortcut.toString(QKeySequence::PortableText));
 
         const bool settingsSaved = config::base().saveFile();
         // Уведомляем о смене только после успешного сохранения нового языка

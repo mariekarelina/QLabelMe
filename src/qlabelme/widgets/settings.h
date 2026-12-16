@@ -1,14 +1,15 @@
 #pragma once
 
+#include <QFont>
+#include <QColor>
 #include <QDialog>
 #include <QTabWidget>
 #include <QFormLayout>
-#include <QDialogButtonBox>
 #include <QPushButton>
-#include <QDoubleSpinBox>
-#include <QColor>
 #include <QRadioButton>
-#include <QFont>
+#include <QKeySequence>
+#include <QDoubleSpinBox>
+#include <QDialogButtonBox>
 
 namespace Ui {
 class Settings;
@@ -39,6 +40,13 @@ public:
     {
         // Код языка интерфейса
         QString interfaceLanguage = QStringLiteral("ru");
+
+        // Горячие клавиши создания фигур
+        QKeySequence rectangleShortcut = QKeySequence(QStringLiteral("Ctrl+R"));
+        QKeySequence circleShortcut = QKeySequence(QStringLiteral("O"));
+        QKeySequence polylineShortcut = QKeySequence(QStringLiteral("Ctrl+N"));
+        QKeySequence lineShortcut = QKeySequence(QStringLiteral("U"));
+        QKeySequence pointShortcut = QKeySequence(QStringLiteral("I"));
 
         int lineWidth = 2;
         int handleSize = 10;
@@ -98,9 +106,9 @@ private:
     void wireUi();
     void applyModelToUi();
     void applyUiToModel();
+    bool validateShortcuts();
     void setupCloseMethodGroup();
     void setupFinishMethodGroup();
-
 
     static void updateColorPreview(QPushButton* btn, const QColor &c);
     static bool pickColor(QWidget* parent, const QString &title,

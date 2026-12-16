@@ -5,15 +5,17 @@
 #include "shared/defmac.h"
 #include "shared/config/appl_conf.h"
 
-#include <QDialogButtonBox>
+#include <QtWidgets>
+#include <QShowEvent>
+#include <QVBoxLayout>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QColorDialog>
-#include <QVBoxLayout>
-#include <QtWidgets>
-#include <QAbstractButton>
 #include <QButtonGroup>
+#include <QAbstractButton>
+#include <QDialogButtonBox>
+#include <QKeySequenceEdit>
 #include <QRegularExpression>
-#include <QShowEvent>
 
 Settings::Settings(QWidget* parent)
     : QDialog(parent),
@@ -88,15 +90,6 @@ void Settings::wireUi()
     attachColorPicker(_btnPoint, &_values.pointColor);
     attachColorPicker(_btnRuler, &_values.rulerColor);
 
-    // Кнопки диалога
-    connect(ui->buttonBox, &QDialogButtonBox::clicked,
-            this, &Settings::on_buttonBox_clicked);
-    connect(ui->buttonBox, &QDialogButtonBox::accepted,
-            this, &Settings::on_buttonBox_accepted);
-    connect(ui->buttonBox, &QDialogButtonBox::rejected,
-            this, &Settings::on_buttonBox_rejected);
-
-
     // Радиокнопки «Замыкание полилинии»
     setupCloseMethodGroup();
     // Радиокнопки "Завршение линии"
@@ -116,6 +109,81 @@ void Settings::wireUi()
         connect(ui->toolButtonPickFont, &QToolButton::clicked,
                 this, &Settings::onPickLabelFont);
     }
+}
+
+bool Settings::validateShortcuts()
+{
+    struct ShortcutField
+    {
+        QKeySequenceEdit* edit;
+        QString name;
+    };
+
+    const ShortcutField fields[] = {
+        {ui->rectangleShortcutEdit, tr("Создать прямоугольник")},
+        {ui->circleShortcutEdit, tr("Создать круг")},
+        {ui->polylineShortcutEdit, tr("Создать полилинию")},
+        {ui->lineShortcutEdit, tr("Создать линию")},
+        {ui->pointShortcutEdit, tr("Создать точку")}
+    };
+
+    const auto showError = [this](QKeySequenceEdit* edit,
+                                 const QString& message)
+    {
+        ui->tabWidget->setCurrentWidget(ui->tabShortcuts);
+
+        QMessageBox box(
+            QMessageBox::Warning,
+            tr("Горячие клавиши"),
+            message,
+            QMessageBox::Ok,
+            this);
+
+        box.setTextFormat(Qt::PlainText);
+        box.button(QMessageBox::Ok)->setText(tr("ОК"));
+        box.exec();
+
+        edit->setFocus(Qt::OtherFocusReason);
+    };
+
+    for (int i = 0; i < 5; ++i)
+    {
+        const QKeySequence sequence = fields[i].edit->keySequence();
+
+        // Пустое сочетание означает отключенную горячую клавишу
+        if (sequence.isEmpty())
+            continue;
+
+        // Пока поддерживаем одно нажатие с модификаторами
+        if (sequence.count() > 1)
+        {
+            showError(
+                fields[i].edit,
+                tr("Для команды «%1» укажите одно сочетание клавиш.")
+                    .arg(fields[i].name));
+
+            return false;
+        }
+
+        for (int j = 0; j < i; ++j)
+        {
+            if (sequence != fields[j].edit->keySequence())
+                continue;
+
+            showError(
+                fields[i].edit,
+                tr("Сочетание «%1» назначено двум командам:\n"
+                   "«%2» и «%3».\n\n"
+                   "Измените одно из назначений.")
+                    .arg(sequence.toString(QKeySequence::NativeText))
+                    .arg(fields[j].name)
+                    .arg(fields[i].name));
+
+            return false;
+        }
+    }
+
+    return true;
 }
 
 void Settings::setupCloseMethodGroup()
@@ -254,6 +322,12 @@ void Settings::applyModelToUi()
     if (_btnRuler)
         updateColorPreview(_btnRuler, _values.rulerColor);
 
+    ui->rectangleShortcutEdit->setKeySequence(_values.rectangleShortcut);
+    ui->circleShortcutEdit->setKeySequence(_values.circleShortcut);
+    ui->polylineShortcutEdit->setKeySequence(_values.polylineShortcut);
+    ui->lineShortcutEdit->setKeySequence(_values.lineShortcut);
+    ui->pointShortcutEdit->setKeySequence(_values.pointShortcut);
+
     switch (_values.closePolyline)
     {
         case PolylineCloseMode::DoubleClick:
@@ -313,6 +387,12 @@ void Settings::applyUiToModel()
     _values.showNumbers = ui->showNumbers->isChecked();
     _values.showSelectionFrame = ui->showSelectionFrame->isChecked();
 
+    _values.rectangleShortcut = ui->rectangleShortcutEdit->keySequence();
+    _values.circleShortcut = ui->circleShortcutEdit->keySequence();
+    _values.polylineShortcut = ui->polylineShortcutEdit->keySequence();
+    _values.lineShortcut = ui->lineShortcutEdit->keySequence();
+    _values.pointShortcut = ui->pointShortcutEdit->keySequence();
+
     if (ui->spinHandlePickRadius)
         _values.handlePickRadius = ui->spinHandlePickRadius->value();
     if (ui->spinEdgePickRadius)
@@ -341,6 +421,9 @@ void Settings::applyUiToModel()
 
 void Settings::on_buttonBox_accepted()
 {
+    if (!validateShortcuts())
+        return;
+
     applyUiToModel();
     emit settingsApplied(_values);
     accept();
@@ -353,9 +436,14 @@ void Settings::on_buttonBox_rejected()
 
 void Settings::on_buttonBox_clicked(QAbstractButton* btn)
 {
-    const QDialogButtonBox::ButtonRole role = ui->buttonBox->buttonRole(btn);
+    const QDialogButtonBox::ButtonRole role =
+        ui->buttonBox->buttonRole(btn);
+
     if (role == QDialogButtonBox::ApplyRole)
     {
+        if (!validateShortcuts())
+            return;
+
         applyUiToModel();
         emit settingsApplied(_values);
     }
