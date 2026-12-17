@@ -446,6 +446,33 @@ void Line::updatePath()
     updateSelectionRect();
 }
 
+void Line::setPreviewPoint(const QPointF& scenePos)
+{
+    const QPointF point = mapFromScene(scenePos);
+
+    if (_hasPreviewPoint && _previewPoint == point)
+        return;
+
+    prepareGeometryChange();
+
+    _previewPoint = point;
+    _hasPreviewPoint = true;
+
+    update();
+}
+
+void Line::clearPreviewPoint()
+{
+    if (!_hasPreviewPoint)
+        return;
+
+    prepareGeometryChange();
+
+    _hasPreviewPoint = false;
+
+    update();
+}
+
 QVariant Line::itemChange(GraphicsItemChange change, const QVariant& value)
 {
     if (change == QGraphicsItem::ItemPositionHasChanged)
@@ -521,6 +548,8 @@ void Line::setClosed(bool closed, bool callCallback)
     {
         if (_circles.size() <= 1) return;
         if (_isClosed) return;
+
+        clearPreviewPoint();
         _isClosed = true;
     }
     else
@@ -879,27 +908,29 @@ void Line::paint(QPainter* painter,
     Q_UNUSED(option);
     Q_UNUSED(widget);
 
-    const QPainterPath strokePath = this->path();
+    const QPainterPath strokePath = path();
 
     painter->save();
 
-    // Внутренняя заливка только для отрисовки.
-    // Саму линию геометрически не замыкаем.
-    if (brush().style() != Qt::NoBrush && _circles.size() > 2)
+    // Динамическая заливка при создании линии
+    if (!_isClosed && _hasPreviewPoint && _circles.size() >= 2)
     {
-        QPainterPath fillPath;
-        fillPath.moveTo(_circles[0]->pos());
-
-        for (int i = 1; i < _circles.size(); ++i)
-            fillPath.lineTo(_circles[i]->pos());
-
+        QPainterPath fillPath = strokePath;
+        fillPath.lineTo(_previewPoint);
         fillPath.closeSubpath();
 
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(brush());
-        painter->drawPath(fillPath);
+        QColor fill = pen().color();
+        fill.setAlpha(60);
+
+        painter->fillPath(fillPath, QBrush(fill));
+    }
+    // Заливка при выделении или наведении
+    else if (brush().style() != Qt::NoBrush && _circles.size() > 2)
+    {
+        painter->fillPath(strokePath, brush());
     }
 
+    // Контур линии
     painter->setPen(pen());
     painter->setBrush(Qt::NoBrush);
     painter->drawPath(strokePath);
@@ -909,7 +940,17 @@ void Line::paint(QPainter* painter,
 
 QRectF Line::boundingRect() const
 {
-    return QGraphicsPathItem::boundingRect();
+    QRectF rect = QGraphicsPathItem::boundingRect();
+
+    if (_hasPreviewPoint)
+    {
+        rect.setLeft(qMin(rect.left(), _previewPoint.x()));
+        rect.setRight(qMax(rect.right(), _previewPoint.x()));
+        rect.setTop(qMin(rect.top(), _previewPoint.y()));
+        rect.setBottom(qMax(rect.bottom(), _previewPoint.y()));
+    }
+
+    return rect;
 }
 
 QPainterPath Line::shape() const

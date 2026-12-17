@@ -47,6 +47,9 @@ public:
     void closePolyline();
     bool isClickOnAnyPoint(const QPointF& scenePos, int* idx = nullptr) const;
     void updatePath(); // Метод для обновления пути на основе позиций кругов
+    void setPreviewPoint(const QPointF& scenePos);
+    void clearPreviewPoint();
+
     QVariant itemChange(GraphicsItemChange change, const QVariant& value) override;
     // Undo/Redo узлов в режиме рисования
     bool removeLastPointForce(bool callCallback = true);
@@ -166,6 +169,10 @@ public:
     bool _closeCallbackScheduled = false;
 
     std::function<void()> _modificationCallback; // Сallback для уведомлений
+
+private:
+    QPointF _previewPoint;
+    bool _hasPreviewPoint = false;
 };
 
 } // namespace qgraph

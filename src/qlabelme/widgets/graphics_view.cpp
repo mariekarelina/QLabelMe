@@ -1,3 +1,5 @@
+#include "qgraphics2/polyline.h"
+#include "qgraphics2/line.h"
 #include "graphics_view.h"
 #include "main_window.h"
 
@@ -100,7 +102,10 @@ void GraphicsView::setSegmentPreview(QGraphicsItem* shape,
                                      const QLineF& line,
                                      const QPen& pen)
 {
-    if (line.isNull())
+    qgraph::Polyline* polyline = dynamic_cast<qgraph::Polyline*>(shape);
+    qgraph::Line* currentLine = dynamic_cast<qgraph::Line*>(shape);
+
+    if (line.isNull() && !polyline && !currentLine)
     {
         clearSegmentPreview();
         return;
@@ -114,10 +119,26 @@ void GraphicsView::setSegmentPreview(QGraphicsItem* shape,
 
     _segmentPreview->setPen(pen);
     _segmentPreview->setLine(line);
+
+    // Обновляем динамическую заливку
+    if (polyline)
+        polyline->setPreviewPoint(shape->mapToScene(line.p2()));
+    else if (currentLine)
+        currentLine->setPreviewPoint(shape->mapToScene(line.p2()));
 }
 
 void GraphicsView::clearSegmentPreview()
 {
+    if (!_segmentPreview)
+        return;
+
+    QGraphicsItem* shape = _segmentPreview->parentItem();
+
+    if (qgraph::Polyline* polyline = dynamic_cast<qgraph::Polyline*>(shape))
+        polyline->clearPreviewPoint();
+    else if (qgraph::Line* line = dynamic_cast<qgraph::Line*>(shape))
+        line->clearPreviewPoint();
+
     delete _segmentPreview.data();
 }
 
