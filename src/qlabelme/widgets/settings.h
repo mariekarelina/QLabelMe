@@ -3,6 +3,7 @@
 #include <QFont>
 #include <QList>
 #include <QColor>
+#include <QAction>
 #include <QDialog>
 #include <QTabWidget>
 #include <QFormLayout>
@@ -11,6 +12,9 @@
 #include <QKeySequence>
 #include <QDoubleSpinBox>
 #include <QDialogButtonBox>
+
+#include <QMap>
+#include <QTreeWidgetItem>
 
 namespace Ui {
 class Settings;
@@ -46,12 +50,7 @@ public:
         // Код языка интерфейса
         QString interfaceLanguage = QStringLiteral("ru");
 
-        // Горячие клавиши создания фигур
-        QKeySequence rectangleShortcut = QKeySequence(QStringLiteral("Ctrl+R"));
-        QKeySequence circleShortcut = QKeySequence(QStringLiteral("O"));
-        QKeySequence polylineShortcut = QKeySequence(QStringLiteral("Ctrl+N"));
-        QKeySequence lineShortcut = QKeySequence(QStringLiteral("U"));
-        QKeySequence pointShortcut = QKeySequence(QStringLiteral("I"));
+        QMap<QString, QKeySequence> shortcuts;
 
         int lineWidth = 2;
         int handleSize = 10;
@@ -92,6 +91,10 @@ public:
     Values values() const {return _values;}
     void setValues(const Values& v);
     void setOccupiedShortcuts(const QList<OccupiedShortcut>& shortcuts);
+    void addShortcutGroup(const QString& title,
+                          const QList<QAction*>& actions);
+    void addShortcutGroup(const QString& title,
+                          const QList<OccupiedShortcut>& shortcuts);
 
     void loadGeometry();
     void saveGeometry() const;
@@ -126,6 +129,7 @@ private:
     Ui::Settings* ui = {nullptr};   
     Values _values;
     QList<OccupiedShortcut> _occupiedShortcuts;
+    QMap<QString, QTreeWidgetItem*> _shortcutItems;
 
     QPushButton* _btnNode = {nullptr};
     QPushButton* _btnNodeSel = {nullptr};

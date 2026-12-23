@@ -23,7 +23,9 @@
 #include <QUndoGroup>
 #include <QUndoView>
 #include <QShortcut>
+#include <QAction>
 #include <QTimer>
+#include <QMap>
 
 #include <functional>
 
@@ -383,6 +385,9 @@ private:
 private:
     Ui::MainWindow* ui;
     static QUuidEx _applId;
+
+    // Настраиваемые действия и соответствующие ключи конфигурации
+    QMap<QAction*, const char*> _shortcutConfigKeys;
 
     QLabel* _imageSizeLabel = {nullptr}; // Размер изображения в statusBar
     QLabel* _autoSaveLabel = {nullptr};  // Состояние автосохранения

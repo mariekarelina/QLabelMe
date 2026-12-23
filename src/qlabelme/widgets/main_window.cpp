@@ -508,13 +508,17 @@ MainWindow::MainWindow(QWidget* parent) :
 
     // Чтобы шорткаты работали даже при скрытом menuBar
     const QList<QAction*> acts = findChildren<QAction*>();
+
     for (QAction* act : acts)
     {
         if (!act)
             continue;
 
-        if (act->menu() != nullptr)
+        if (act->menu() != nullptr || act->isSeparator())
             continue;
+
+        // Сохраняем исходное сочетание до загрузки настроек
+        act->setProperty("defaultShortcut", act->shortcut());
 
         if (act->shortcut().isEmpty())
             continue;
@@ -523,9 +527,65 @@ MainWindow::MainWindow(QWidget* parent) :
         this->addAction(act);
     }
 
-    // Восстанавливаем горячие клавиши создания фигур
-    const auto loadShortcut = [](QAction* action, const char* configKey)
+    // Настраиваемые действия и ключи конфигурации
+    // Настраиваемые действия и ключи конфигурации
+    _shortcutConfigKeys = {
+        // Файл
+        {ui->actOpen, "shortcuts.open_folder"},
+        {ui->actSave, "shortcuts.save"},
+        {ui->actSaveAll, "shortcuts.save_all"},
+        {ui->actExportLabelMeJson, "shortcuts.export_image"},
+        {ui->actExportAllLabelMeJson, "shortcuts.export_all"},
+        {ui->actClose, "shortcuts.exit"},
+
+        // Создание фигур
+        {ui->actRect, "shortcuts.create_rectangle"},
+        {ui->actCircle, "shortcuts.create_circle"},
+        {ui->actPolyline, "shortcuts.create_polyline"},
+        {ui->actLine, "shortcuts.create_line"},
+        {ui->actPoint, "shortcuts.create_point"},
+
+        // Редактирование
+        {ui->actDelete, "shortcuts.delete"},
+        {ui->actBack, "shortcuts.move_to_back"},
+        {ui->Copy, "shortcuts.copy"},
+        {ui->Paste, "shortcuts.paste"},
+        {ui->actDuplicate, "shortcuts.duplicate"},
+        {ui->actResetAnnotation, "shortcuts.reset_annotation"},
+        {ui->actRestoreAnnotation, "shortcuts.restore_annotation"},
+
+        // Нумерация узлов
+        {ui->actViewNum, "shortcuts.toggle_point_numbers"},
+        {ui->actRotatePointsClockwise, "shortcuts.rotate_points_clockwise"},
+        {ui->actRotatePointsCounterClockwise, "shortcuts.rotate_points_counterclockwise"},
+
+        // Инструменты
+        {ui->actRuler, "shortcuts.ruler"},
+
+        // Вид
+        {ui->actFitImageToView, "shortcuts.fit_image"},
+        {ui->actActualImageSize, "shortcuts.actual_image_size"},
+        {ui->actFitSelectedShapes, "shortcuts.fit_selected"},
+        {ui->actToggleAnnotations, "shortcuts.toggle_annotations"},
+        {ui->toggleSelectionFrame, "shortcuts.toggle_selection_frame"},
+        {ui->actMenu, "shortcuts.toggle_menu"},
+        {ui->actScrollBars, "shortcuts.toggle_scrollbars"},
+
+        // Настройки
+        {ui->actSettingsProj, "shortcuts.project_settings"},
+        {ui->actSettingsApp, "shortcuts.app_settings"},
+
+        // Справка
+        {ui->actUserGuide, "shortcuts.user_guide"},
+        {ui->actAbout, "shortcuts.about"}
+    };
+    // Восстанавливаем пользовательские сочетания клавиш
+    for (auto it = _shortcutConfigKeys.cbegin();
+         it != _shortcutConfigKeys.cend(); ++it)
     {
+        QAction* action = it.key();
+        const char* configKey = it.value();
+
         QString savedShortcut;
 
         if (config::base().getValue(configKey, savedShortcut, false))
@@ -535,24 +595,25 @@ MainWindow::MainWindow(QWidget* parent) :
                     savedShortcut, QKeySequence::PortableText));
         }
 
+        action->setShortcutContext(Qt::WindowShortcut);
+
+        if (!actions().contains(action))
+            addAction(action);
+
+        // Сохраняем исходную подсказку
+        const QString baseToolTip = action->toolTip();
+        action->setProperty("baseToolTip", baseToolTip);
+
         const QString shortcutText =
             action->shortcut().toString(QKeySequence::NativeText);
 
-        QString toolTip = action->text();
+        QString toolTip = baseToolTip;
 
         if (!shortcutText.isEmpty())
-        {
             toolTip += QStringLiteral(" (%1)").arg(shortcutText);
-        }
 
         action->setToolTip(toolTip);
-    };
-
-    loadShortcut(ui->actRect, "shortcuts.create_rectangle");
-    loadShortcut(ui->actCircle, "shortcuts.create_circle");
-    loadShortcut(ui->actPolyline, "shortcuts.create_polyline");
-    loadShortcut(ui->actLine, "shortcuts.create_line");
-    loadShortcut(ui->actPoint, "shortcuts.create_point");
+    }
 }
 
 MainWindow::~MainWindow()
@@ -3482,17 +3543,6 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
     Qt::KeyboardModifiers modifiers = event->modifiers();
     modifiers.setFlag(Qt::KeypadModifier, false);
 
-    if (event->key() == Qt::Key_0 && modifiers == Qt::ControlModifier)
-    {
-        on_actActualImageSize_triggered();
-        event->accept();
-        return;
-    }
-
-    Document::Ptr doc = currentDocument();
-   // До выбора изображения текущий документ может отсутствовать
-    QGraphicsScene* scene = doc ? doc->scene.get() : nullptr;
-
     const int key = event->key();
 
     const bool zoomIn =
@@ -3547,79 +3597,10 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
             return;
         }
     }
-    if (modifiers == Qt::NoModifier
-        && event->key() == Qt::Key_Delete)
-    {
-        on_actDelete_triggered();
-        event->accept();
-        return;
-    }
-    else if (modifiers == Qt::NoModifier
-             && (event->key() == Qt::Key_E
-             || event->key() == Qt::Key_R))
-    {
-        event->accept();
-        return;
-    }
-    else if (modifiers == Qt::NoModifier
-             && event->key() == Qt::Key_N)
-    {
-        if (_drawingPolyline && _polyline)
-        {
-            _polyline->togglePointNumbers();
-            _polyline->updatePointNumbers();
-            if (scene)
-                scene->update();
-
-            event->accept();
-            return;
-        }
-
-        if (_drawingLine && _line)
-        {
-            _line->togglePointNumbers();
-            _line->updatePointNumbers();
-            if (scene)
-                scene->update();
-
-            event->accept();
-            return;
-        }
-        event->accept();
-        return;
-    }
-    else if (modifiers == Qt::NoModifier
-             && event->key() == Qt::Key_B)
-    {
-        on_actBack_triggered();
-        event->accept();
-        return;
-    }
-    else if (event->modifiers() == Qt::NoModifier
-             && event->key() == Qt::Key_L)
-    {
-        on_actRuler_triggered();
-        event->accept();
-        return;
-    }
-    else if (event->modifiers() == Qt::ControlModifier
-             && event->key() == Qt::Key_S)
-    {
-        on_actSave_triggered(true);
-        event->accept();
-        return;
-    }
-    else if (event->modifiers() == Qt::NoModifier
+    if (event->modifiers() == Qt::NoModifier
              && event->key() == Qt::Key_K)
     {
         toggleRightSplitter();
-        event->accept();
-        return;
-    }
-    if (event->modifiers() == Qt::ControlModifier
-        && event->key() == Qt::Key_Q)
-    {
-        close();
         event->accept();
         return;
     }
@@ -4683,21 +4664,34 @@ void MainWindow::on_actSettingsApp_triggered()
     if (!config::base().getValue("ui.language", init.interfaceLanguage))
         init.interfaceLanguage = QStringLiteral("ru");
 
-    init.rectangleShortcut = ui->actRect->shortcut();
-    init.circleShortcut = ui->actCircle->shortcut();
-    init.polylineShortcut = ui->actPolyline->shortcut();
-    init.lineShortcut = ui->actLine->shortcut();
-    init.pointShortcut = ui->actPoint->shortcut();
+    const QList<QAction*> editableActions = _shortcutConfigKeys.keys();
 
+    for (QAction* action : editableActions)
+    {
+        init.shortcuts.insert(action->objectName(), action->shortcut());
+    }
     settings.setValues(init);
 
-    const QList<QAction*> creationActions = {
-        ui->actRect,
-        ui->actCircle,
-        ui->actPolyline,
-        ui->actLine,
-        ui->actPoint
-    };
+    settings.addShortcutGroup(
+        ui->menuFile->title(),
+        ui->menuFile->actions());
+
+    QList<QAction*> editActions = ui->menuEdit->actions();
+
+    editActions.prepend(ui->actRedo);
+    editActions.prepend(ui->actUndo);
+
+    settings.addShortcutGroup(
+        ui->menuEdit->title(),
+        editActions);
+
+    settings.addShortcutGroup(
+        ui->menuSettings->title(),
+        ui->menuSettings->actions());
+
+    settings.addShortcutGroup(
+        ui->menuAbout->title(),
+        ui->menuAbout->actions());
 
     QList<Settings::OccupiedShortcut> occupiedShortcuts;
 
@@ -4710,7 +4704,7 @@ void MainWindow::on_actSettingsApp_triggered()
             continue;
 
         // Новые назначения этих действий проверяются между собой
-        if (creationActions.contains(action))
+        if (editableActions.contains(action))
             continue;
 
         QString actionName = action->text().trimmed();
@@ -4727,6 +4721,7 @@ void MainWindow::on_actSettingsApp_triggered()
                 Settings::OccupiedShortcut{sequence, actionName});
         }
     }
+    QList<Settings::OccupiedShortcut> additionalShortcuts;
     const QList<QShortcut*> shortcuts = findChildren<QShortcut*>(
         QString(), Qt::FindDirectChildrenOnly);
 
@@ -4743,15 +4738,21 @@ void MainWindow::on_actSettingsApp_triggered()
         if (actionName.isEmpty())
             actionName = tr("Другая команда главного окна");
 
-        occupiedShortcuts.append(
+        additionalShortcuts.append(
             Settings::OccupiedShortcut{sequence, actionName});
     }
-    // Сочетания, обрабатываемые напрямую в событиях клавиатуры.
+    settings.addShortcutGroup(
+        tr("Дополнительные команды"), additionalShortcuts);
+
+    occupiedShortcuts.append(additionalShortcuts);
+    // Сочетания, обрабатываемые напрямую в событиях клавиатуры
+    QList<Settings::OccupiedShortcut> reservedShortcuts;
+
     const auto reserveShortcut =
-        [&occupiedShortcuts](const QKeySequence& sequence,
+        [&reservedShortcuts](const QKeySequence& sequence,
                              const QString& actionName)
     {
-        occupiedShortcuts.append(
+        reservedShortcuts.append(
             Settings::OccupiedShortcut{sequence, actionName});
     };
 
@@ -4806,38 +4807,37 @@ void MainWindow::on_actSettingsApp_triggered()
     reserveShortcut(
         QKeySequence(Qt::CTRL | Qt::Key_Minus),
         tr("Уменьшить масштаб"));
+
+    settings.addShortcutGroup(
+        tr("Управление"), reservedShortcuts);
+
+    occupiedShortcuts.append(reservedShortcuts);
     settings.setOccupiedShortcuts(occupiedShortcuts);
 
     connect(&settings, &Settings::settingsApplied, this,
-            [this, &settings, &visualStyleBackup, &wasApplied](const Settings::Values& v)
+            [this, &settings, &visualStyleBackup, &wasApplied,
+             editableActions](const Settings::Values& v)
     {
         wasApplied = true;
 
-        // Горячие клавиши создания фигур
-        ui->actRect->setShortcut(v.rectangleShortcut);
-        ui->actCircle->setShortcut(v.circleShortcut);
-        ui->actPolyline->setShortcut(v.polylineShortcut);
-        ui->actLine->setShortcut(v.lineShortcut);
-        ui->actPoint->setShortcut(v.pointShortcut);
-        // Обновляем подсказки
-        const QList<QAction*> creationActions = {
-            ui->actRect,
-            ui->actCircle,
-            ui->actPolyline,
-            ui->actLine,
-            ui->actPoint
-        };
-
-        for (QAction* action : creationActions)
+        // Применяем горячие клавиши и обновляем подсказки
+        for (QAction* action : editableActions)
         {
-            const QString shortcutText =
-                action->shortcut().toString(QKeySequence::NativeText);
+            const QString id = action->objectName();
 
-            QString toolTip = action->text();
+            if (!v.shortcuts.contains(id))
+                continue;
 
-            if (!shortcutText.isEmpty())
+            const QKeySequence sequence = v.shortcuts.value(id);
+
+            action->setShortcut(sequence);
+
+            QString toolTip = action->property("baseToolTip").toString();
+
+            if (!sequence.isEmpty())
             {
-                toolTip += QStringLiteral(" (%1)").arg(shortcutText);
+                toolTip += QStringLiteral(" (%1)")
+                    .arg(sequence.toString(QKeySequence::NativeText));
             }
 
             action->setToolTip(toolTip);
@@ -4964,26 +4964,17 @@ void MainWindow::on_actSettingsApp_triggered()
 
         config::base().setValue("ui.language", v.interfaceLanguage);
 
-        // Сохраняем горячие клавиши создания фигур
-        config::base().setValue(
-            "shortcuts.create_rectangle",
-            v.rectangleShortcut.toString(QKeySequence::PortableText));
+        // Сохраняем пользовательские сочетания клавиш
+        for (auto it = _shortcutConfigKeys.cbegin();
+             it != _shortcutConfigKeys.cend(); ++it)
+        {
+            QAction* action = it.key();
+            const char* configKey = it.value();
 
-        config::base().setValue(
-            "shortcuts.create_circle",
-            v.circleShortcut.toString(QKeySequence::PortableText));
-
-        config::base().setValue(
-            "shortcuts.create_polyline",
-            v.polylineShortcut.toString(QKeySequence::PortableText));
-
-        config::base().setValue(
-            "shortcuts.create_line",
-            v.lineShortcut.toString(QKeySequence::PortableText));
-
-        config::base().setValue(
-            "shortcuts.create_point",
-            v.pointShortcut.toString(QKeySequence::PortableText));
+            config::base().setValue(
+                configKey,
+                action->shortcut().toString(QKeySequence::PortableText));
+        }
 
         const bool settingsSaved = config::base().saveFile();
         // Уведомляем о смене только после успешного сохранения нового языка
@@ -5210,20 +5201,34 @@ void MainWindow::on_actBack_triggered()
 void MainWindow::on_actViewNum_triggered()
 {
     Document::Ptr doc = currentDocument();
+
+    if (!doc || !doc->scene)
+        return;
+
     QGraphicsScene* scene = doc->scene;
 
     QList<QGraphicsItem*> selectedItems = scene->selectedItems();
+
     for (QGraphicsItem* item : selectedItems)
     {
-        if (qgraph::Rectangle* rectangle = dynamic_cast<qgraph::Rectangle*>(item))
+        // Пропускаем незавершенные фигуры
+        if ((_drawingPolyline && item == _polyline)
+            || (_drawingLine && item == _line))
+        {
+            continue;
+        }
+        if (qgraph::Rectangle* rectangle =
+            dynamic_cast<qgraph::Rectangle*>(item))
         {
             rectangle->togglePointNumbers();
         }
-        else if (qgraph::Polyline* polyline = dynamic_cast<qgraph::Polyline*>(item))
+        else if (qgraph::Polyline* polyline =
+                 dynamic_cast<qgraph::Polyline*>(item))
         {
             polyline->togglePointNumbers();
         }
-        else if (qgraph::Line* line = dynamic_cast<qgraph::Line*>(item))
+        else if (qgraph::Line* line =
+                 dynamic_cast<qgraph::Line*>(item))
         {
             line->togglePointNumbers();
         }
@@ -5233,11 +5238,19 @@ void MainWindow::on_actViewNum_triggered()
 void MainWindow::on_actRotatePointsClockwise_triggered()
 {
     Document::Ptr doc = currentDocument();
+    if (!doc || !doc->scene)
+        return;
     QGraphicsScene* scene = doc->scene;
 
     QList<QGraphicsItem*> selectedItems = scene->selectedItems();
     for (QGraphicsItem* item : selectedItems)
     {
+        // Пропускаем незавершенные фигуры
+        if ((_drawingPolyline && item == _polyline)
+            || (_drawingLine && item == _line))
+        {
+            continue;
+        }
         if (qgraph::Rectangle* rectangle = dynamic_cast<qgraph::Rectangle*>(item))
         {
             rectangle->rotatePointsClockwise();
@@ -5259,11 +5272,19 @@ void MainWindow::on_actRotatePointsClockwise_triggered()
 void MainWindow::on_actRotatePointsCounterClockwise_triggered()
 {
     Document::Ptr doc = currentDocument();
+    if (!doc || !doc->scene)
+        return;
     QGraphicsScene* scene = doc->scene;
 
     QList<QGraphicsItem*> selectedItems = scene->selectedItems();
     for (QGraphicsItem* item : selectedItems)
     {
+        // Пропускаем незавершенные фигуры
+        if ((_drawingPolyline && item == _polyline)
+            || (_drawingLine && item == _line))
+        {
+            continue;
+        }
         if (qgraph::Rectangle* rectangle = dynamic_cast<qgraph::Rectangle*>(item))
         {
             rectangle->rotatePointsCounterClockwise();
@@ -5295,6 +5316,8 @@ void MainWindow::on_Paste_triggered()
 void MainWindow::on_toggleSelectionFrame_triggered()
 {
     Document::Ptr doc = currentDocument();
+    if (!doc || !doc->scene)
+        return;
     QGraphicsScene* scene = doc->scene;
 
     QList<QGraphicsItem*> selectedItems = scene->selectedItems();

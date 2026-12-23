@@ -5,14 +5,18 @@
 #include "shared/defmac.h"
 #include "shared/config/appl_conf.h"
 
+#include <QMap>
 #include <QtWidgets>
 #include <QShowEvent>
 #include <QVBoxLayout>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QHeaderView>
 #include <QColorDialog>
 #include <QButtonGroup>
+#include <QSignalBlocker>
 #include <QAbstractButton>
+#include <QTreeWidgetItem>
 #include <QDialogButtonBox>
 #include <QKeySequenceEdit>
 #include <QRegularExpression>
@@ -22,6 +26,14 @@ Settings::Settings(QWidget* parent)
       ui(new Ui::Settings)
 {
     ui->setupUi(this);
+
+    ui->shortcutsTreeWidget->header()->setStretchLastSection(false);
+
+    ui->shortcutsTreeWidget->header()->setSectionResizeMode(
+        0, QHeaderView::Stretch);
+
+    ui->shortcutsTreeWidget->header()->setSectionResizeMode(
+        1, QHeaderView::ResizeToContents);
 
     ui->comboLanguage->setItemData(0, QStringLiteral("ru"));
     ui->comboLanguage->setItemData(1, QStringLiteral("en"));
@@ -109,28 +121,92 @@ void Settings::wireUi()
         connect(ui->toolButtonPickFont, &QToolButton::clicked,
                 this, &Settings::onPickLabelFont);
     }
+    ui->shortcutEdit->setEnabled(false);
+    ui->clearShortcutButton->setEnabled(false);
+    ui->resetShortcutButton->setEnabled(false);
+
+    connect(ui->shortcutsTreeWidget,
+            &QTreeWidget::currentItemChanged,
+            this,
+            [this](QTreeWidgetItem* current, QTreeWidgetItem*)
+    {
+        const QString id = current
+            ? current->data(0, Qt::UserRole).toString()
+            : QString();
+
+        const bool editable = _shortcutItems.contains(id);
+
+        ui->shortcutEdit->setEnabled(editable);
+        ui->clearShortcutButton->setEnabled(editable);
+        ui->resetShortcutButton->setEnabled(editable);
+
+        const QSignalBlocker blocker(ui->shortcutEdit);
+
+        if (editable)
+        {
+            ui->shortcutEdit->setKeySequence(
+                current->data(1, Qt::UserRole).value<QKeySequence>());
+        }
+        else
+        {
+            ui->shortcutEdit->clear();
+        }
+    });
+    connect(ui->shortcutEdit,
+            &QKeySequenceEdit::keySequenceChanged,
+            this,
+            [this](const QKeySequence& sequence)
+    {
+        QTreeWidgetItem* item =
+            ui->shortcutsTreeWidget->currentItem();
+
+        if (!item)
+            return;
+
+        const QString id = item->data(0, Qt::UserRole).toString();
+
+        if (!_shortcutItems.contains(id))
+            return;
+
+        item->setData(1, Qt::UserRole, sequence);
+
+        item->setText(1,
+            sequence.toString(QKeySequence::NativeText));
+    });
+    connect(ui->clearShortcutButton,
+            &QPushButton::clicked,
+            ui->shortcutEdit,
+            &QKeySequenceEdit::clear);
+    connect(ui->resetShortcutButton,
+            &QPushButton::clicked,
+            this,
+            [this]()
+    {
+        QTreeWidgetItem* item =
+            ui->shortcutsTreeWidget->currentItem();
+
+        if (!item)
+            return;
+
+        const QKeySequence defaultShortcut =
+            item->data(1, Qt::UserRole + 1).value<QKeySequence>();
+
+        ui->shortcutEdit->setKeySequence(defaultShortcut);
+    });
 }
 
 bool Settings::validateShortcuts()
 {
-    struct ShortcutField
-    {
-        QKeySequenceEdit* edit;
-        QString name;
-    };
-
-    const ShortcutField fields[] = {
-        {ui->rectangleShortcutEdit, tr("Создать прямоугольник")},
-        {ui->circleShortcutEdit, tr("Создать круг")},
-        {ui->polylineShortcutEdit, tr("Создать полилинию")},
-        {ui->lineShortcutEdit, tr("Создать линию")},
-        {ui->pointShortcutEdit, tr("Создать точку")}
-    };
-
-    const auto showError = [this](QKeySequenceEdit* edit,
+    const auto showError = [this](QTreeWidgetItem* item,
                                  const QString& message)
     {
         ui->tabWidget->setCurrentWidget(ui->tabShortcuts);
+
+        if (item->parent())
+            item->parent()->setExpanded(true);
+
+        ui->shortcutsTreeWidget->setCurrentItem(item);
+        ui->shortcutsTreeWidget->scrollToItem(item);
 
         QMessageBox box(
             QMessageBox::Warning,
@@ -143,12 +219,19 @@ bool Settings::validateShortcuts()
         box.button(QMessageBox::Ok)->setText(tr("ОК"));
         box.exec();
 
-        edit->setFocus(Qt::OtherFocusReason);
+        ui->shortcutEdit->setFocus(Qt::OtherFocusReason);
     };
 
-    for (int i = 0; i < 5; ++i)
+    const QList<QTreeWidgetItem*> items = _shortcutItems.values();
+
+    for (int i = 0; i < items.size(); ++i)
     {
-        const QKeySequence sequence = fields[i].edit->keySequence();
+        QTreeWidgetItem* item = items[i];
+
+        const QKeySequence sequence =
+            item->data(1, Qt::UserRole).value<QKeySequence>();
+
+        const QString name = item->text(0);
 
         // Пустое сочетание означает отключенную горячую клавишу
         if (sequence.isEmpty())
@@ -158,29 +241,35 @@ bool Settings::validateShortcuts()
         if (sequence.count() > 1)
         {
             showError(
-                fields[i].edit,
+                item,
                 tr("Для команды «%1» укажите одно сочетание клавиш.")
-                    .arg(fields[i].name));
+                    .arg(name));
 
             return false;
         }
 
+        // Проверяем совпадения между редактируемыми командами
         for (int j = 0; j < i; ++j)
         {
-            if (sequence != fields[j].edit->keySequence())
+            const QKeySequence otherSequence =
+                items[j]->data(1, Qt::UserRole).value<QKeySequence>();
+
+            if (sequence != otherSequence)
                 continue;
 
             showError(
-                fields[i].edit,
+                item,
                 tr("Сочетание «%1» назначено двум командам:\n"
                    "«%2» и «%3».\n\n"
                    "Измените одно из назначений.")
                     .arg(sequence.toString(QKeySequence::NativeText))
-                    .arg(fields[j].name)
-                    .arg(fields[i].name));
+                    .arg(items[j]->text(0))
+                    .arg(name));
 
             return false;
         }
+
+        // Проверяем конфликты с остальными командами приложения
         for (const OccupiedShortcut& occupied : _occupiedShortcuts)
         {
             const bool conflicts =
@@ -193,13 +282,13 @@ bool Settings::validateShortcuts()
                 continue;
 
             showError(
-                fields[i].edit,
+                item,
                 tr("Нельзя назначить сочетание «%1» команде «%2».\n\n"
                    "Оно конфликтует с сочетанием «%3» "
                    "команды «%4».\n\n"
                    "Выберите другое сочетание.")
                     .arg(sequence.toString(QKeySequence::NativeText))
-                    .arg(fields[i].name)
+                    .arg(name)
                     .arg(occupied.sequence.toString(
                         QKeySequence::NativeText))
                     .arg(occupied.actionName));
@@ -256,6 +345,97 @@ void Settings::setOccupiedShortcuts(
     _occupiedShortcuts = shortcuts;
 }
 
+void Settings::addShortcutGroup(const QString& title,
+                                const QList<QAction*>& actions)
+{
+    QTreeWidgetItem* group =
+        new QTreeWidgetItem(ui->shortcutsTreeWidget);
+
+    group->setText(0, title);
+    group->setFlags(group->flags() & ~Qt::ItemIsSelectable);
+
+    QFont font = group->font(0);
+    font.setBold(true);
+    group->setFont(0, font);
+
+    for (QAction* action : actions)
+    {
+        if (!action || action->isSeparator() || action->menu())
+            continue;
+
+        QString name = action->text().trimmed();
+        name.remove('&');
+
+        if (name.isEmpty())
+            continue;
+
+        QTreeWidgetItem* item = new QTreeWidgetItem(group);
+
+        item->setText(0, name);
+
+        item->setText(1, QKeySequence::listToString(
+            action->shortcuts(), QKeySequence::NativeText));
+
+        item->setData(0, Qt::UserRole, action->objectName());
+
+        const QString id = action->objectName();
+
+        if (_values.shortcuts.contains(id))
+        {
+            item->setData(1, Qt::UserRole, _values.shortcuts.value(id));
+
+            item->setData(1, Qt::UserRole + 1,
+                          action->property("defaultShortcut"));
+
+            _shortcutItems.insert(id, item);
+        }
+    }
+
+    group->setExpanded(true);
+}
+
+void Settings::addShortcutGroup(
+    const QString& title,
+    const QList<OccupiedShortcut>& shortcuts)
+{
+    if (shortcuts.isEmpty())
+        return;
+
+    QTreeWidgetItem* group =
+        new QTreeWidgetItem(ui->shortcutsTreeWidget);
+
+    group->setText(0, title);
+    group->setFlags(group->flags() & ~Qt::ItemIsSelectable);
+
+    QFont font = group->font(0);
+    font.setBold(true);
+    group->setFont(0, font);
+
+    QMap<QString, QList<QKeySequence>> sequences;
+    QStringList actionNames;
+
+    for (const OccupiedShortcut& shortcut : shortcuts)
+    {
+        if (!sequences.contains(shortcut.actionName))
+            actionNames.append(shortcut.actionName);
+
+        if (!sequences[shortcut.actionName].contains(shortcut.sequence))
+            sequences[shortcut.actionName].append(shortcut.sequence);
+    }
+
+    for (const QString& name : actionNames)
+    {
+        QTreeWidgetItem* item = new QTreeWidgetItem(group);
+
+        item->setText(0, name);
+
+        item->setText(1, QKeySequence::listToString(
+            sequences.value(name), QKeySequence::NativeText));
+    }
+
+    group->setExpanded(true);
+}
+
 void Settings::loadGeometry()
 {
     dialogLoadGeometry(config::base(), "windows.settings.geometry", this);
@@ -300,7 +480,6 @@ void Settings::applyModelToUi()
     ui->showNumbers->setChecked(_values.showNumbers);
     ui->showSelectionFrame->setChecked(_values.showSelectionFrame);
     ui->fillShapeWhenSelected->setChecked(_values.fillShapeWhenSelected);
-
 
     if (ui->spinHandlePickRadius)
         ui->spinHandlePickRadius->setValue(_values.handlePickRadius);
@@ -352,12 +531,6 @@ void Settings::applyModelToUi()
         updateColorPreview(_btnPoint, _values.pointColor);
     if (_btnRuler)
         updateColorPreview(_btnRuler, _values.rulerColor);
-
-    ui->rectangleShortcutEdit->setKeySequence(_values.rectangleShortcut);
-    ui->circleShortcutEdit->setKeySequence(_values.circleShortcut);
-    ui->polylineShortcutEdit->setKeySequence(_values.polylineShortcut);
-    ui->lineShortcutEdit->setKeySequence(_values.lineShortcut);
-    ui->pointShortcutEdit->setKeySequence(_values.pointShortcut);
 
     switch (_values.closePolyline)
     {
@@ -418,11 +591,12 @@ void Settings::applyUiToModel()
     _values.showNumbers = ui->showNumbers->isChecked();
     _values.showSelectionFrame = ui->showSelectionFrame->isChecked();
 
-    _values.rectangleShortcut = ui->rectangleShortcutEdit->keySequence();
-    _values.circleShortcut = ui->circleShortcutEdit->keySequence();
-    _values.polylineShortcut = ui->polylineShortcutEdit->keySequence();
-    _values.lineShortcut = ui->lineShortcutEdit->keySequence();
-    _values.pointShortcut = ui->pointShortcutEdit->keySequence();
+    for (auto it = _shortcutItems.cbegin();
+         it != _shortcutItems.cend(); ++it)
+    {
+        _values.shortcuts[it.key()] =
+            it.value()->data(1, Qt::UserRole).value<QKeySequence>();
+    }
 
     if (ui->spinHandlePickRadius)
         _values.handlePickRadius = ui->spinHandlePickRadius->value();
