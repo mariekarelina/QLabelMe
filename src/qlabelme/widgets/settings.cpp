@@ -121,6 +121,13 @@ void Settings::wireUi()
         connect(ui->toolButtonPickFont, &QToolButton::clicked,
                 this, &Settings::onPickLabelFont);
     }
+
+    // Фильтрация горячих клавиш
+    connect(ui->shortcutSearchEdit,
+            &QLineEdit::textChanged,
+            this,
+            &Settings::filterShortcuts);
+
     ui->shortcutEdit->setEnabled(false);
     ui->clearShortcutButton->setEnabled(false);
     ui->resetShortcutButton->setEnabled(false);
@@ -201,6 +208,7 @@ bool Settings::validateShortcuts()
                                  const QString& message)
     {
         ui->tabWidget->setCurrentWidget(ui->tabShortcuts);
+        ui->shortcutSearchEdit->clear();
 
         if (item->parent())
             item->parent()->setExpanded(true);
@@ -300,6 +308,69 @@ bool Settings::validateShortcuts()
     return true;
 }
 
+void Settings::filterShortcuts(const QString& text)
+{
+    const QString filter = text.trimmed();
+
+    QTreeWidget* tree = ui->shortcutsTreeWidget;
+
+    for (int i = 0; i < tree->topLevelItemCount(); ++i)
+    {
+        QTreeWidgetItem* group = tree->topLevelItem(i);
+
+        // Запоминаем состояние категории перед началом поиска
+        if (!filter.isEmpty()
+            && !group->data(0, Qt::UserRole).isValid())
+        {
+            group->setData(0, Qt::UserRole, group->isExpanded());
+        }
+
+        bool hasVisibleItems = false;
+
+        for (int j = 0; j < group->childCount(); ++j)
+        {
+            QTreeWidgetItem* item = group->child(j);
+
+            // Поиск по названию действия и сочетанию клавиш
+            const bool matches =
+                filter.isEmpty()
+                || item->text(0).contains(filter, Qt::CaseInsensitive)
+                || item->text(1).contains(filter, Qt::CaseInsensitive);
+
+            item->setHidden(!matches);
+
+            if (matches)
+                hasVisibleItems = true;
+        }
+
+        // Скрываем категории без совпадений
+        group->setHidden(!hasVisibleItems);
+
+        if (!filter.isEmpty())
+        {
+            if (hasVisibleItems)
+                group->setExpanded(true);
+        }
+        else
+        {
+            // Восстанавливаем исходное состояние категории
+            const QVariant expanded = group->data(0, Qt::UserRole);
+
+            if (expanded.isValid())
+            {
+                group->setExpanded(expanded.toBool());
+                group->setData(0, Qt::UserRole, QVariant());
+            }
+        }
+    }
+
+    // Сбрасываем выбор, если выбранное действие скрыто
+    QTreeWidgetItem* current = tree->currentItem();
+
+    if (current && current->isHidden())
+        tree->setCurrentItem(nullptr);
+}
+
 void Settings::setupCloseMethodGroup()
 {
     QButtonGroup* g = new QButtonGroup(this);
@@ -376,9 +447,9 @@ void Settings::addShortcutGroup(const QString& title,
         item->setText(1, QKeySequence::listToString(
             action->shortcuts(), QKeySequence::NativeText));
 
-        item->setData(0, Qt::UserRole, action->objectName());
-
         const QString id = action->objectName();
+
+        item->setData(0, Qt::UserRole, id);
 
         if (_values.shortcuts.contains(id))
         {

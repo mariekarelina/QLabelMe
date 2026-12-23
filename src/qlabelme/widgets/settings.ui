@@ -696,6 +696,9 @@ background: #000000;</string>
        <item>
         <widget class="QLineEdit" name="shortcutSearchEdit">
          <property name="text">
+          <string/>
+         </property>
+         <property name="placeholderText">
           <string>Поиск по действию или сочетанию клавиш</string>
          </property>
          <property name="clearButtonEnabled">

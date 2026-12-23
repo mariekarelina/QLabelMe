@@ -116,6 +116,7 @@ private:
     void applyModelToUi();
     void applyUiToModel();
     bool validateShortcuts();
+    void filterShortcuts(const QString& text);
     void setupCloseMethodGroup();
     void setupFinishMethodGroup();
 

@@ -528,7 +528,6 @@ MainWindow::MainWindow(QWidget* parent) :
     }
 
     // Настраиваемые действия и ключи конфигурации
-    // Настраиваемые действия и ключи конфигурации
     _shortcutConfigKeys = {
         // Файл
         {ui->actOpen, "shortcuts.open_folder"},
