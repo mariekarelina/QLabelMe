@@ -392,7 +392,7 @@
     <string>Создать круг</string>
    </property>
    <property name="shortcut">
-    <string>O</string>
+    <string>C</string>
    </property>
   </action>
   <action name="actRect">
@@ -410,7 +410,7 @@
     <string>Создать прямоугольник</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+R</string>
+    <string>R</string>
    </property>
   </action>
   <action name="actPolyline">
@@ -428,7 +428,7 @@
     <string>Создать полилинию</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+N</string>
+    <string>P</string>
    </property>
   </action>
   <action name="actSave">
@@ -492,7 +492,7 @@
     <string>Создать точку</string>
    </property>
    <property name="shortcut">
-    <string>I</string>
+    <string>O</string>
    </property>
   </action>
   <action name="actLine">
@@ -510,7 +510,7 @@
     <string>Создать линию</string>
    </property>
    <property name="shortcut">
-    <string>U</string>
+    <string>L</string>
    </property>
   </action>
   <action name="actSettingsProj">
@@ -539,7 +539,7 @@
     <string>Сдвиг нумерации по часовой</string>
    </property>
    <property name="shortcut">
-    <string>R</string>
+    <string>Shift+R</string>
    </property>
   </action>
   <action name="actRotatePointsCounterClockwise">
@@ -547,7 +547,7 @@
     <string>Сдвиг нумерации против часовой</string>
    </property>
    <property name="shortcut">
-    <string>E</string>
+    <string>Shift+E</string>
    </property>
   </action>
   <action name="Copy">
@@ -579,7 +579,7 @@
     <string>Линейка</string>
    </property>
    <property name="shortcut">
-    <string>L</string>
+    <string>Shift+L</string>
    </property>
   </action>
   <action name="actUndo">

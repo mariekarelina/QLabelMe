@@ -309,6 +309,15 @@ bool Settings::validateShortcuts()
         // Проверяем конфликты с остальными командами приложения
         for (const OccupiedShortcut& occupied : _occupiedShortcuts)
         {
+            // Клавиша C используется для создания круга
+            // и завершения линии или полилинии в режиме рисования
+            if (item->data(0, Qt::UserRole).toString() == QStringLiteral("actCircle")
+                && sequence == QKeySequence(Qt::Key_C)
+                && occupied.sequence == QKeySequence(Qt::Key_C))
+            {
+                continue;
+            }
+
             const bool conflicts =
                 sequence.matches(occupied.sequence)
                     != QKeySequence::NoMatch
