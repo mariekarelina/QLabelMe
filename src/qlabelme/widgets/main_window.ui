@@ -389,7 +389,7 @@
     <string>Создать круг</string>
    </property>
    <property name="toolTip">
-    <string>Создать круг (O)</string>
+    <string>Создать круг</string>
    </property>
    <property name="shortcut">
     <string>O</string>
@@ -407,7 +407,7 @@
     <string>Создать прямоугольник</string>
    </property>
    <property name="toolTip">
-    <string>Создать прямоугольник (Ctrl + R)</string>
+    <string>Создать прямоугольник</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+R</string>
@@ -425,7 +425,7 @@
     <string>Создать полилинию</string>
    </property>
    <property name="toolTip">
-    <string>Создать полилинию (Ctrl + N)</string>
+    <string>Создать полилинию</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+N</string>
@@ -489,7 +489,7 @@
     <string>Создать точку</string>
    </property>
    <property name="toolTip">
-    <string>Создать точку (I)</string>
+    <string>Создать точку</string>
    </property>
    <property name="shortcut">
     <string>I</string>
@@ -507,7 +507,7 @@
     <string>Создать линию</string>
    </property>
    <property name="toolTip">
-    <string>Создать линию (U)</string>
+    <string>Создать линию</string>
    </property>
    <property name="shortcut">
     <string>U</string>

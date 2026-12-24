@@ -21,6 +21,22 @@
 #include <QKeySequenceEdit>
 #include <QRegularExpression>
 
+// Оформление команд без возможности изменения сочетания клавиш
+static void markShortcutReadOnly(QTreeWidgetItem* item)
+{
+    const QBrush brush = item->treeWidget()->palette().brush(
+        QPalette::Disabled, QPalette::Text);
+
+    const QString toolTip = Settings::tr(
+        "Изменение сочетания клавиш для этой команды недоступно.");
+
+    for (int column = 0; column < item->columnCount(); ++column)
+    {
+        item->setForeground(column, brush);
+        item->setToolTip(column, toolTip);
+    }
+}
+
 Settings::Settings(QWidget* parent)
     : QDialog(parent),
       ui(new Ui::Settings)
@@ -218,7 +234,7 @@ bool Settings::validateShortcuts()
 
         QMessageBox box(
             QMessageBox::Warning,
-            tr("Горячие клавиши"),
+            tr("Клавиатура"),
             message,
             QMessageBox::Ok,
             this);
@@ -226,6 +242,11 @@ bool Settings::validateShortcuts()
         box.setTextFormat(Qt::PlainText);
         box.button(QMessageBox::Ok)->setText(tr("ОК"));
         box.exec();
+
+        // Восстанавливаем последнее примененное сочетание клавиш
+        const QString id = item->data(0, Qt::UserRole).toString();
+
+        ui->shortcutEdit->setKeySequence(_values.shortcuts.value(id));
 
         ui->shortcutEdit->setFocus(Qt::OtherFocusReason);
     };
@@ -265,8 +286,16 @@ bool Settings::validateShortcuts()
             if (sequence != otherSequence)
                 continue;
 
+            // Переходим к команде, сочетание которой было изменено
+            const QString id = item->data(0, Qt::UserRole).toString();
+
+            QTreeWidgetItem* conflictItem =
+                sequence != _values.shortcuts.value(id)
+                    ? item
+                    : items[j];
+
             showError(
-                item,
+                conflictItem,
                 tr("Сочетание «%1» назначено двум командам:\n"
                    "«%2» и «%3».\n\n"
                    "Измените одно из назначений.")
@@ -460,6 +489,10 @@ void Settings::addShortcutGroup(const QString& title,
 
             _shortcutItems.insert(id, item);
         }
+        else
+        {
+            markShortcutReadOnly(item);
+        }
     }
 
     group->setExpanded(true);
@@ -502,6 +535,7 @@ void Settings::addShortcutGroup(
 
         item->setText(1, QKeySequence::listToString(
             sequences.value(name), QKeySequence::NativeText));
+        markShortcutReadOnly(item);
     }
 
     group->setExpanded(true);

@@ -86,7 +86,7 @@ void UserGuide::buildContents()
     addItem(tr("Автосохранение"), "autosave");
     addItem(tr("Линейка"), "ruler");
     addItem(tr("Настройки"), "settings");
-    addItem(tr("Горячие клавиши"), "shortcuts");
+    addItem(tr("Клавиатура"), "shortcuts");
     addItem(tr("Управление мышью"), "mouse");
 
     ui->treeContents->expandAll();
@@ -158,7 +158,7 @@ void UserGuide::showPage(const QString& key)
         {"autosave", tr("Автосохранение")},
         {"ruler", tr("Линейка")},
         {"settings", tr("Настройки")},
-        {"shortcuts", tr("Горячие клавиши")},
+        {"shortcuts", tr("Клавиатура")},
         {"mouse", tr("Управление мышью")},
     };
 

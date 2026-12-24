@@ -72,6 +72,22 @@ static QGraphicsItem* findMovableAncestor(QGraphicsItem* item)
     return item;
 }
 
+// Обновляем подсказку действия с учетом текущего сочетания клавиш
+static void updateActionToolTip(QAction* action)
+{
+    QString toolTip = action->property("baseToolTip").toString();
+
+    const QKeySequence shortcut = action->shortcut();
+
+    if (!shortcut.isEmpty())
+    {
+        toolTip += QStringLiteral(" (%1)")
+            .arg(shortcut.toString(QKeySequence::NativeText));
+    }
+
+    action->setToolTip(toolTip);
+}
+
 MainWindow::MainWindow(QWidget* parent) :
     QMainWindow(parent),
     ui(new Ui::MainWindow)
@@ -276,12 +292,12 @@ MainWindow::MainWindow(QWidget* parent) :
 
 
     QShortcut* shNext = new QShortcut(QKeySequence(Qt::Key_D), this);
-    shNext->setContext(Qt::ApplicationShortcut);
+    shNext->setContext(Qt::WindowShortcut);
     connect(shNext, &QShortcut::activated, this, &MainWindow::nextImage);
     shNext->setProperty("shortcutActionName", tr("Следующее изображение"));
 
     QShortcut* shPrev = new QShortcut(QKeySequence(Qt::Key_A), this);
-    shPrev->setContext(Qt::ApplicationShortcut);
+    shPrev->setContext(Qt::WindowShortcut);
     connect(shPrev, &QShortcut::activated, this, &MainWindow::prevImage);
     shPrev->setProperty("shortcutActionName", tr("Предыдущее изображение"));
 
@@ -569,14 +585,6 @@ MainWindow::MainWindow(QWidget* parent) :
         {ui->toggleSelectionFrame, "shortcuts.toggle_selection_frame"},
         {ui->actMenu, "shortcuts.toggle_menu"},
         {ui->actScrollBars, "shortcuts.toggle_scrollbars"},
-
-        // Настройки
-        {ui->actSettingsProj, "shortcuts.project_settings"},
-        {ui->actSettingsApp, "shortcuts.app_settings"},
-
-        // Справка
-        {ui->actUserGuide, "shortcuts.user_guide"},
-        {ui->actAbout, "shortcuts.about"}
     };
     // Восстанавливаем пользовательские сочетания клавиш
     for (auto it = _shortcutConfigKeys.cbegin();
@@ -599,19 +607,10 @@ MainWindow::MainWindow(QWidget* parent) :
         if (!actions().contains(action))
             addAction(action);
 
-        // Сохраняем исходную подсказку
-        const QString baseToolTip = action->toolTip();
-        action->setProperty("baseToolTip", baseToolTip);
+        // Сохраняем исходную подсказку без сочетания клавиш
+        action->setProperty("baseToolTip", action->toolTip());
 
-        const QString shortcutText =
-            action->shortcut().toString(QKeySequence::NativeText);
-
-        QString toolTip = baseToolTip;
-
-        if (!shortcutText.isEmpty())
-            toolTip += QStringLiteral(" (%1)").arg(shortcutText);
-
-        action->setToolTip(toolTip);
+        updateActionToolTip(action);
     }
 }
 
@@ -3603,21 +3602,6 @@ void MainWindow::keyPressEvent(QKeyEvent* event)
         event->accept();
         return;
     }
-    if (event->modifiers() == Qt::NoModifier)
-    {
-        if (event->key() == Qt::Key_D)
-        {
-            nextImage();
-            event->accept();
-            return;
-        }
-        if (event->key() == Qt::Key_A)
-        {
-            prevImage();
-            event->accept();
-            return;
-        }
-    }
     if (modifiers == Qt::NoModifier
         && event->key() == Qt::Key_Escape)
     {
@@ -4684,14 +4668,6 @@ void MainWindow::on_actSettingsApp_triggered()
         ui->menuEdit->title(),
         editActions);
 
-    settings.addShortcutGroup(
-        ui->menuSettings->title(),
-        ui->menuSettings->actions());
-
-    settings.addShortcutGroup(
-        ui->menuAbout->title(),
-        ui->menuAbout->actions());
-
     QList<Settings::OccupiedShortcut> occupiedShortcuts;
 
     const QList<QAction*> actions = findChildren<QAction*>(
@@ -4827,19 +4803,8 @@ void MainWindow::on_actSettingsApp_triggered()
             if (!v.shortcuts.contains(id))
                 continue;
 
-            const QKeySequence sequence = v.shortcuts.value(id);
-
-            action->setShortcut(sequence);
-
-            QString toolTip = action->property("baseToolTip").toString();
-
-            if (!sequence.isEmpty())
-            {
-                toolTip += QStringLiteral(" (%1)")
-                    .arg(sequence.toString(QKeySequence::NativeText));
-            }
-
-            action->setToolTip(toolTip);
+            action->setShortcut(v.shortcuts.value(id));
+            updateActionToolTip(action);
         }
 
         // 1) Обновляем визуальные настройки из v

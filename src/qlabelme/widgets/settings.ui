@@ -690,7 +690,7 @@ background: #000000;</string>
      </widget>
      <widget class="QWidget" name="tabShortcuts">
       <attribute name="title">
-       <string>Горячие клавиши</string>
+       <string>Клавиатура</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout">
        <item>
