@@ -390,7 +390,6 @@ private:
     QMap<QAction*, const char*> _shortcutConfigKeys;
 
     QLabel* _imageSizeLabel = {nullptr}; // Размер изображения в statusBar
-    QLabel* _autoSaveLabel = {nullptr};  // Состояние автосохранения
     QTimer* _autoSaveTimer = {nullptr};  // Таймер автосохранения
 
     QString _currentFolderPath; // Переменную для хранения пути

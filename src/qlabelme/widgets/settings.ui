@@ -32,7 +32,7 @@
       </sizepolicy>
      </property>
      <property name="currentIndex">
-      <number>4</number>
+      <number>0</number>
      </property>
      <widget class="QWidget" name="tabGeneral">
       <attribute name="title">
@@ -227,19 +227,19 @@
         </widget>
        </item>
        <item>
-        <widget class="QCheckBox" name="autoSaveEnabled">
-         <property name="text">
-          <string>Автоматически сохранять разметку</string>
-         </property>
-        </widget>
-       </item>
-       <item>
         <widget class="QCheckBox" name="returnToViewAfterCreation">
          <property name="text">
           <string>Возвращаться в режим просмотра после создания фигуры</string>
          </property>
          <property name="checked">
           <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="autoSaveEnabled">
+         <property name="text">
+          <string>Автоматически сохранять разметку</string>
          </property>
         </widget>
        </item>
@@ -289,7 +289,7 @@
       <attribute name="title">
        <string>Вид</string>
       </attribute>
-      <widget class="QWidget" name="layoutWidget">
+      <widget class="QWidget" name="viewLayoutWidget">
        <property name="geometry">
         <rect>
          <x>13</x>
@@ -367,7 +367,7 @@
       <attribute name="title">
        <string>Цвет</string>
       </attribute>
-      <widget class="QWidget" name="layoutWidget">
+      <widget class="QWidget" name="colorLayoutWidget">
        <property name="geometry">
         <rect>
          <x>13</x>

@@ -261,12 +261,6 @@ MainWindow::MainWindow(QWidget* parent) :
     statusBar()->addWidget(_modeLabel, 0);
     updateModeLabel();
 
-    _autoSaveLabel = new QLabel(this);
-    _autoSaveLabel->setText(tr("Автосохранение: выкл."));
-    _autoSaveLabel->setContentsMargins(8, 0, 8, 0);
-
-    statusBar()->addWidget(_autoSaveLabel, 0);
-
     QString fileName = "/home/marie/фон.png";
     QPixmap pix(fileName);
 
@@ -6830,27 +6824,10 @@ void MainWindow::applyAutoSaveSettings()
         intervalSec = 30;
     }
 
-    const bool wasEnabled = _autoSaveTimer->isActive();
     _autoSaveTimer->stop();
 
     if (enabled)
-    {
         _autoSaveTimer->start(intervalSec * 1000);
-
-        // При изменении интервала сохраняем последний результат на метке
-        if (!wasEnabled)
-        {
-            _autoSaveLabel->setText(tr("Автосохранение: вкл."));
-            _autoSaveLabel->setToolTip(
-                tr("Автоматическое сохранение еще не выполнялось")
-            );
-        }
-    }
-    else
-    {
-        _autoSaveLabel->setText(tr("Автосохранение: выкл."));
-        _autoSaveLabel->setToolTip(QString());
-    }
 }
 
 void MainWindow::autoSaveDocuments()
@@ -6888,8 +6865,7 @@ void MainWindow::autoSaveDocuments()
     if (editingCurrentDocument)
         return;
 
-    QStringList savedFiles;
-    QStringList failedFiles;
+    bool saveFailed = false;
 
     QMap<QString, Document::Ptr>::const_iterator it =
         _documentsMap.constBegin();
@@ -6912,39 +6888,17 @@ void MainWindow::autoSaveDocuments()
 
         if (!writeAnnotationFile(doc, autoSavePath))
         {
-            failedFiles.append(autoSavePath);
+            log_error_m << "Не удалось записать резервную копию:" << autoSavePath;
+            saveFailed = true;
             continue;
         }
 
         // Поднимаем флаг только после успешной записи
         doc->autoSaveUpToDate = true;
-        savedFiles.append(autoSavePath);
     }
 
-    if (!failedFiles.isEmpty())
-    {
-        _autoSaveLabel->setText(tr("Автосохранение: ошибка"));
-        _autoSaveLabel->setToolTip(tr("Не удалось записать резервные копии:\n%1")
-                .arg(failedFiles.join("\n"))
-        );
-
-        return;
-    }
-
-    // При отсутствии новых записей оставляем предыдущий результат
-    if (savedFiles.isEmpty())
-        return;
-
-    // Показываем, в какое время было автосохранение
-    // _autoSaveLabel->setText(
-    //     QString::fromUtf8(tr("Автосохранение: %1"))
-    //         .arg(QTime::currentTime().toString("HH:mm:ss"))
-    // );
-
-    // _autoSaveLabel->setToolTip(
-    //     QString::fromUtf8(tr("Записаны резервные копии:\n%1"))
-    //         .arg(savedFiles.join("\n"))
-    // );
+    if (saveFailed)
+        statusBar()->showMessage(tr("Автосохранение: ошибка"), 3000);
 }
 
 bool MainWindow::loadShapesFromYaml(Document::Ptr doc,
